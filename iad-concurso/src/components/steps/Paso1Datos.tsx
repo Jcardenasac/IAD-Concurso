@@ -1,0 +1,305 @@
+"use client";
+
+import { HelpPanel } from "@/components/layout/HelpPanel";
+import estilos from "@/components/layout/layout.module.css";
+import { Aviso } from "@/components/ui/Aviso";
+import { Formula } from "@/components/ui/Formula";
+import ui from "@/components/ui/ui.module.css";
+import { EJEMPLOS } from "@/model/ejemplos";
+import { agregarHijo, filtrar, idsDelArbol, nuevoId } from "@/model/arbol";
+import type { Criterio, Modelo } from "@/model/schema";
+import { useModelo, useResultado } from "@/model/store";
+
+function mostrar(valor: number | string | undefined): string {
+  return typeof valor === "number" ? String(valor).replace(".", ",") : (valor ?? "");
+}
+
+export function Paso1Datos() {
+  const modelo = useModelo((estado) => estado.modelo);
+  const { cambiar, setModelo } = useModelo.getState();
+  const { erroresDatos } = useResultado();
+  const errores = (campo: string) => erroresDatos.filter((a) => a.campo === campo).map((a) => a.mensaje);
+  const { alternativas, criterios, matriz, escalaCualitativa: escala } = modelo;
+
+  const agregarAlternativa = () => {
+    const id = nuevoId("A", alternativas.map((a) => a.id));
+    cambiar({ alternativas: [...alternativas, { id, nombre: id }], matriz: { ...matriz, [id]: {} } });
+  };
+
+  const quitarAlternativa = (id: string) => {
+    cambiar({
+      alternativas: alternativas.filter((a) => a.id !== id),
+      matriz: Object.fromEntries(Object.entries(matriz).filter(([alt]) => alt !== id)),
+    });
+  };
+
+  const agregarCriterio = () => {
+    const id = nuevoId("c", criterios.map((c) => c.id));
+    const hoja = { id: nuevoId("h", idsDelArbol(modelo.jerarquia)), criterio: id };
+    cambiar({
+      criterios: [...criterios, { id, nombre: `Criterio ${criterios.length + 1}`, unidad: "", sentido: "max", tipo: "cuantitativo" }],
+      jerarquia: agregarHijo(modelo.jerarquia, modelo.jerarquia.id, hoja),
+    });
+  };
+
+  const quitarCriterio = (id: string) =>
+    cambiar({
+      criterios: criterios.filter((c) => c.id !== id),
+      matriz: Object.fromEntries(Object.entries(matriz).map(([alt, fila]) => [alt, Object.fromEntries(Object.entries(fila).filter(([c]) => c !== id))])),
+      jerarquia: filtrar(modelo.jerarquia, (nodo) => nodo.criterio !== id),
+    });
+
+  const editarCriterio = (id: string, parcial: Partial<Criterio>) =>
+    cambiar({
+      criterios: criterios.map((c) =>
+        c.id !== id ? c : { ...c, ...parcial, ...(parcial.tipo === "cualitativo" ? { sentido: "max" as const } : {}) },
+      ),
+    });
+
+  const editarCelda = (alt: string, crit: string, valor: string) =>
+    cambiar({ matriz: { ...matriz, [alt]: { ...matriz[alt], [crit]: valor } } });
+
+  const editarEscala = (k: number, parcial: Partial<Modelo["escalaCualitativa"][number]>) => {
+    const anterior = escala[k].etiqueta;
+    const renombrada = parcial.etiqueta !== undefined;
+    cambiar({
+      escalaCualitativa: escala.map((g, i) => (i === k ? { ...g, ...parcial } : g)),
+      matriz: !renombrada
+        ? matriz
+        : Object.fromEntries(
+            Object.entries(matriz).map(([alt, fila]) => [
+              alt,
+              Object.fromEntries(
+                Object.entries(fila).map(([c, v]) => [c, v === anterior && criterios.find((x) => x.id === c)?.tipo === "cualitativo" ? parcial.etiqueta! : v]),
+              ),
+            ]),
+          ),
+    });
+  };
+
+  return (
+    <>
+      <main className={estilos.tarjeta}>
+        <h1>Paso 1 · Datos</h1>
+        <div className={ui.barra}>
+          <button type="button" className={ui.boton} onClick={agregarAlternativa}>
+            + Alternativa
+          </button>
+          <button type="button" className={ui.boton} onClick={agregarCriterio}>
+            + Criterio
+          </button>
+          <button type="button" className={ui.boton} onClick={() => setModelo(EJEMPLOS[0].modelo)}>
+            Cargar ejemplo de la Clase 13
+          </button>
+        </div>
+
+        <div className={ui.desplazable}>
+          <table className={ui.tabla}>
+            <thead>
+              <tr>
+                <th scope="col">Alternativa</th>
+                {criterios.map((c) => {
+                  const mensajes = errores(`criterio:${c.id}`);
+                  return (
+                    <th key={c.id} scope="col">
+                      <div style={{ display: "grid", gap: 4, minWidth: 150 }}>
+                        <input
+                          className={`${ui.control} ${ui.compacto}`}
+                          aria-label="Nombre del criterio"
+                          aria-invalid={mensajes.length > 0}
+                          value={c.nombre}
+                          onChange={(e) => editarCriterio(c.id, { nombre: e.target.value })}
+                        />
+                        <input
+                          className={`${ui.control} ${ui.compacto}`}
+                          aria-label={`Unidad de ${c.nombre}`}
+                          placeholder="Unidad"
+                          value={c.unidad}
+                          onChange={(e) => editarCriterio(c.id, { unidad: e.target.value })}
+                        />
+                        <select
+                          className={`${ui.control} ${ui.compacto}`}
+                          aria-label={`Sentido de ${c.nombre}`}
+                          value={c.sentido}
+                          disabled={c.tipo === "cualitativo"}
+                          onChange={(e) => editarCriterio(c.id, { sentido: e.target.value as Criterio["sentido"] })}
+                        >
+                          <option value="max">Máx</option>
+                          <option value="min">Mín</option>
+                        </select>
+                        <select
+                          className={`${ui.control} ${ui.compacto}`}
+                          aria-label={`Tipo de ${c.nombre}`}
+                          value={c.tipo}
+                          onChange={(e) => editarCriterio(c.id, { tipo: e.target.value as Criterio["tipo"] })}
+                        >
+                          <option value="cuantitativo">Cuantitativo</option>
+                          <option value="cualitativo">Cualitativo</option>
+                        </select>
+                        <button type="button" className={`${ui.boton} ${ui.compacto} ${ui.peligro}`} onClick={() => quitarCriterio(c.id)}>
+                          Eliminar
+                        </button>
+                        {mensajes.map((m) => (
+                          <span key={m} className={ui.mensaje}>
+                            {m}
+                          </span>
+                        ))}
+                      </div>
+                    </th>
+                  );
+                })}
+              </tr>
+            </thead>
+            <tbody>
+              {alternativas.map((a) => {
+                const mensajesFila = errores(`alternativa:${a.id}`);
+                return (
+                  <tr key={a.id}>
+                    <th scope="row">
+                      <div style={{ display: "flex", gap: 4 }}>
+                        <input
+                          className={`${ui.control} ${ui.compacto}`}
+                          aria-label="Nombre de la alternativa"
+                          aria-invalid={mensajesFila.length > 0}
+                          style={{ width: 120 }}
+                          value={a.nombre}
+                          onChange={(e) => cambiar({ alternativas: alternativas.map((x) => (x.id === a.id ? { ...x, nombre: e.target.value } : x)) })}
+                        />
+                        <button
+                          type="button"
+                          className={`${ui.boton} ${ui.compacto} ${ui.peligro}`}
+                          aria-label={`Eliminar ${a.nombre}`}
+                          onClick={() => quitarAlternativa(a.id)}
+                        >
+                          ×
+                        </button>
+                      </div>
+                      {mensajesFila.map((m) => (
+                        <span key={m} className={ui.mensaje}>
+                          {m}
+                        </span>
+                      ))}
+                    </th>
+                    {criterios.map((c) => {
+                      const mensajes = errores(`celda:${a.id}:${c.id}`);
+                      const valor = matriz[a.id]?.[c.id];
+                      const etiqueta = `${a.nombre} en ${c.nombre}`;
+                      return (
+                        <td key={c.id}>
+                          {c.tipo === "cualitativo" ? (
+                            <select
+                              className={`${ui.control} ${ui.compacto}`}
+                              aria-label={etiqueta}
+                              aria-invalid={mensajes.length > 0}
+                              value={escala.some((g) => g.etiqueta === valor) ? String(valor) : ""}
+                              onChange={(e) => editarCelda(a.id, c.id, e.target.value)}
+                            >
+                              <option value="">—</option>
+                              {escala.map((g) => (
+                                <option key={g.etiqueta} value={g.etiqueta}>
+                                  {g.etiqueta}
+                                </option>
+                              ))}
+                            </select>
+                          ) : (
+                            <input
+                              className={`${ui.control} ${ui.compacto}`}
+                              aria-label={etiqueta}
+                              aria-invalid={mensajes.length > 0}
+                              inputMode="decimal"
+                              style={{ width: 110, textAlign: "right" }}
+                              value={mostrar(valor)}
+                              onChange={(e) => editarCelda(a.id, c.id, e.target.value)}
+                            />
+                          )}
+                          {mensajes.length > 0 && <span className={ui.mensaje}>{mensajes[0].split(": ").pop()}</span>}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+
+        {erroresDatos.length === 0 ? (
+          <Aviso tipo="ok">
+            Datos válidos · {alternativas.length} alternativas · {criterios.length} criterios
+          </Aviso>
+        ) : (
+          <Aviso tipo="error">
+            <p>Hay {erroresDatos.length} error(es) por corregir:</p>
+            <ul>
+              {erroresDatos.slice(0, 8).map((a) => (
+                <li key={a.campo + a.mensaje}>{a.mensaje}</li>
+              ))}
+            </ul>
+          </Aviso>
+        )}
+      </main>
+
+      <div className={estilos.lateral}>
+        <section className={estilos.tarjeta} aria-labelledby="titulo-escala">
+          <h2 id="titulo-escala">Escala cualitativa</h2>
+          <p className={ui.secundario}>Cada etiqueta se convierte en un valor entre 0 (peor) y 1 (mejor).</p>
+          {escala.map((g, k) => {
+            const mensajes = errores(`escala:${k}`);
+            return (
+              <div key={k} style={{ display: "flex", gap: 4, marginBottom: 6 }}>
+                <input
+                  className={`${ui.control} ${ui.compacto}`}
+                  aria-label="Etiqueta"
+                  aria-invalid={mensajes.length > 0}
+                  style={{ flex: 1, minWidth: 0 }}
+                  value={g.etiqueta}
+                  onChange={(e) => editarEscala(k, { etiqueta: e.target.value })}
+                />
+                <input
+                  className={`${ui.control} ${ui.compacto}`}
+                  aria-label={`Valor de ${g.etiqueta}`}
+                  aria-invalid={mensajes.length > 0}
+                  type="number"
+                  min={0}
+                  max={1}
+                  step={0.05}
+                  style={{ width: 76 }}
+                  value={g.valor}
+                  onChange={(e) => editarEscala(k, { valor: e.target.valueAsNumber })}
+                />
+                <button
+                  type="button"
+                  className={`${ui.boton} ${ui.compacto} ${ui.peligro}`}
+                  aria-label={`Eliminar ${g.etiqueta}`}
+                  onClick={() => cambiar({ escalaCualitativa: escala.filter((_, i) => i !== k) })}
+                >
+                  ×
+                </button>
+              </div>
+            );
+          })}
+          <button
+            type="button"
+            className={ui.boton}
+            onClick={() => cambiar({ escalaCualitativa: [...escala, { etiqueta: `Nivel ${escala.length + 1}`, valor: 1 }] })}
+          >
+            + Etiqueta
+          </button>
+        </section>
+
+        <HelpPanel>
+          <p>
+            La matriz de decisión tiene una fila por alternativa y una columna por criterio. El valor <Formula tex="x_{ij}" /> es
+            el desempeño de la alternativa <Formula tex="j" /> en el criterio <Formula tex="i" />.
+          </p>
+          <p>
+            <strong>Sentido:</strong> Máx si más es mejor (beneficio), Mín si menos es mejor (costo).
+          </p>
+          <p>
+            <strong>Cualitativo:</strong> se elige una etiqueta y se usa su valor de la escala; siempre se maximiza.
+          </p>
+        </HelpPanel>
+      </div>
+    </>
+  );
+}

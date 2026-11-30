@@ -52,7 +52,7 @@ Todas las pantallas tienen la misma estructura:
 | Lint | ESLint con `eslint-config-next` | MIT |
 | Publicación | Vercel (plan gratis, conectado a GitHub; detecta Next.js solo, con **Root Directory = `iad-concurso`**) | — |
 
-Repositorio: https://github.com/Jcardenasac/IAD-Concurso. La app vive en la carpeta **`iad-concurso/`**; en la raíz del repositorio quedan `README.md`, `LICENSE`, `PLAN.md` y los bocetos en PDF. Todos los comandos `npm` se corren dentro de `iad-concurso/`.
+Repositorio: https://github.com/Jcardenasac/IAD-Concurso. Despliegue: https://iad-concurso-nu.vercel.app. La app vive en la carpeta **`iad-concurso/`**; en la raíz del repositorio quedan `README.md`, `LICENSE`, `PLAN.md` y los bocetos en PDF. Todos los comandos `npm` se corren dentro de `iad-concurso/`.
 
 Scripts de `package.json`: `dev` (`next dev`), `build` (`next build`), `start` (`next start`), `lint` (`eslint .`), `test` (`vitest run`).
 
@@ -494,8 +494,8 @@ Reglas:
 
 | Sprint | Fechas | Objetivo | Listo cuando |
 |---|---|---|---|
-| 0 · Base | 26–27 nov | **Hecho en código el 26 nov (falta publicar en Vercel).** Proyecto Next.js (`create-next-app`, sin Tailwind, con `src/`), Vitest configurado, estructura, LICENSE, tokens, fuentes, layout de `/paso` con Stepper y 8 páginas vacías, store con rehidratación, `saaty`, `weights`, `consistency`, `hierarchy` + pruebas del Caso A (pesos) y Caso B. Publicación en Vercel. | Pruebas en verde y enlace de Vercel funcionando |
-| 1 · Flujo AHP | 28 nov – 1 dic | `normalize`, `ahp`, `dominance` + pruebas. Pantallas 1 a 5 con el ejemplo de la Clase 13 precargado. Guardar/abrir `.ahp.json`. | Se reproduce el orden A5, A4, A3, A6, A2, A1 desde la interfaz (entrega E2) |
+| 0 · Base | 26–27 nov | **Hecho (26 nov), publicado en https://iad-concurso-nu.vercel.app desde la cuenta del creador del repositorio.** Proyecto Next.js (`create-next-app`, sin Tailwind, con `src/`), Vitest configurado, estructura, LICENSE, tokens, fuentes, layout de `/paso` con Stepper y 8 páginas vacías, store con rehidratación, `saaty`, `weights`, `consistency`, `hierarchy` + pruebas del Caso A (pesos) y Caso B. Publicación en Vercel. | Pruebas en verde y enlace de Vercel funcionando |
+| 1 · Flujo AHP | 28 nov – 1 dic | **Hecho en código el 30 nov.** `normalize`, `ahp`, `dominance` + pruebas. Pantallas 1 a 5 con el ejemplo de la Clase 13 precargado. Guardar/abrir `.ahp.json`. | Se reproduce el orden A5, A4, A3, A6, A2, A1 desde la interfaz (entrega E2) |
 | 2 · Completar | 2–5 dic | `compromise`, `sensitivity`, `random`, `montecarlo`, `validate` + pruebas. Pantallas 6 a 8. Importar CSV/Excel. Exportar CSV/Excel/PNG/reporte. Ejemplo de 10 × 8. Tooltips en todo. | Checklist de la sección 3 completo |
 | 3 · Cierre | 6–8 dic | README final, pulido de accesibilidad y responsive, bonificación AHP grupal si hay tiempo, prueba con 2 personas externas usando solo el manual. | Entrega E3 lista |
 

@@ -1,11 +1,43 @@
 "use client";
 
+import { useRef, useState, type ChangeEvent } from "react";
+import { Aviso } from "@/components/ui/Aviso";
+import ui from "@/components/ui/ui.module.css";
+import { EJEMPLOS } from "@/model/ejemplos";
+import { abrirModelo, guardarModelo } from "@/model/io-json";
 import { useModelo } from "@/model/store";
 import estilos from "./layout.module.css";
 
 export function Header() {
-  const nombre = useModelo((estado) => estado.modelo.nombre);
-  const renombrar = useModelo((estado) => estado.renombrar);
+  const modelo = useModelo((estado) => estado.modelo);
+  const { renombrar, setModelo } = useModelo.getState();
+  const archivo = useRef<HTMLInputElement>(null);
+  const [error, setError] = useState("");
+
+  const guardar = () => {
+    const enlace = document.createElement("a");
+    enlace.href = URL.createObjectURL(new Blob([guardarModelo(modelo)], { type: "application/json" }));
+    enlace.download = `${modelo.nombre.trim() || "modelo"}.ahp.json`;
+    enlace.click();
+    URL.revokeObjectURL(enlace.href);
+  };
+
+  const abrir = async (evento: ChangeEvent<HTMLInputElement>) => {
+    const elegido = evento.target.files?.[0];
+    evento.target.value = "";
+    if (!elegido) return;
+    try {
+      setModelo(abrirModelo(await elegido.text()));
+      setError("");
+    } catch (e) {
+      setError(`No se pudo abrir "${elegido.name}". ${(e as Error).message}`);
+    }
+  };
+
+  const cargarEjemplo = (id: string) => {
+    const ejemplo = EJEMPLOS.find((e) => e.id === id);
+    if (ejemplo) setModelo(ejemplo.modelo);
+  };
 
   return (
     <header className={estilos.encabezado}>
@@ -13,9 +45,33 @@ export function Header() {
       <input
         className={estilos.nombreModelo}
         aria-label="Nombre del modelo"
-        value={nombre}
+        value={modelo.nombre}
         onChange={(evento) => renombrar(evento.target.value)}
       />
+      <div className={estilos.acciones}>
+        <select className={ui.control} aria-label="Cargar un ejemplo" value="" onChange={(e) => cargarEjemplo(e.target.value)}>
+          <option value="" disabled>
+            Ejemplos…
+          </option>
+          {EJEMPLOS.map((e) => (
+            <option key={e.id} value={e.id}>
+              {e.titulo}
+            </option>
+          ))}
+        </select>
+        <button type="button" className={ui.boton} onClick={() => archivo.current?.click()}>
+          Abrir
+        </button>
+        <input ref={archivo} type="file" accept=".json,application/json" hidden onChange={abrir} />
+        <button type="button" className={`${ui.boton} ${ui.principal}`} onClick={guardar}>
+          Guardar
+        </button>
+      </div>
+      {error && (
+        <div className={estilos.errorEncabezado}>
+          <Aviso tipo="error">{error}</Aviso>
+        </div>
+      )}
     </header>
   );
 }

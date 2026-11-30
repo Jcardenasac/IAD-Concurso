@@ -1,0 +1,36 @@
+.raiz,
+.lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lista {
+  margin-left: 20px;
+}
+
+.nodo {
+  margin: 8px 0;
+  padding-left: 12px;
+  border-left: 2px solid var(--accent);
+}
+
+.fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.fichas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ficha {
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+}

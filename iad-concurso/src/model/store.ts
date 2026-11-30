@@ -1,24 +1,34 @@
+import { useMemo } from "react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { modeloVacio, type Modelo } from "./schema";
+import { calcular } from "./calculos";
+import { EJEMPLOS } from "./ejemplos";
+import type { Modelo } from "./schema";
 
 interface EstadoModelo {
   modelo: Modelo;
   setModelo: (modelo: Modelo) => void;
+  cambiar: (parcial: Partial<Modelo>) => void;
   renombrar: (nombre: string) => void;
 }
 
 export const useModelo = create<EstadoModelo>()(
   persist(
     (set) => ({
-      modelo: modeloVacio(),
+      modelo: EJEMPLOS[0].modelo,
       setModelo: (modelo) => set({ modelo }),
+      cambiar: (parcial) => set((estado) => ({ modelo: { ...estado.modelo, ...parcial } })),
       renombrar: (nombre) => set((estado) => ({ modelo: { ...estado.modelo, nombre } })),
     }),
     {
-      name: "iad-modelo",
+      name: "iad-modelo-v1",
       skipHydration: true,
       partialize: (estado) => ({ modelo: estado.modelo }),
     },
   ),
 );
+
+export function useResultado() {
+  const modelo = useModelo((estado) => estado.modelo);
+  return useMemo(() => calcular(modelo), [modelo]);
+}

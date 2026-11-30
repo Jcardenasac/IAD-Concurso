@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "nombre": "Planificación de una región (Clase 13)",
+  "alternativas": [
+    { "id": "A1", "nombre": "A1" },
+    { "id": "A2", "nombre": "A2" },
+    { "id": "A3", "nombre": "A3" },
+    { "id": "A4", "nombre": "A4" },
+    { "id": "A5", "nombre": "A5" },
+    { "id": "A6", "nombre": "A6" }
+  ],
+  "criterios": [
+    { "id": "c_beneficio", "nombre": "Beneficio", "unidad": "10^6 $", "sentido": "max", "tipo": "cuantitativo" },
+    { "id": "c_turismo", "nombre": "Turismo", "unidad": "negocios", "sentido": "max", "tipo": "cuantitativo" },
+    { "id": "c_capital", "nombre": "Capital", "unidad": "10^6 $", "sentido": "min", "tipo": "cuantitativo" },
+    { "id": "c_deterioro", "nombre": "Deterioro", "unidad": "m³", "sentido": "min", "tipo": "cuantitativo" },
+    { "id": "c_fertilizantes", "nombre": "Fertilizantes", "unidad": "ton", "sentido": "min", "tipo": "cuantitativo" },
+    { "id": "c_legales", "nombre": "Problemas legales", "unidad": "cualitativo", "sentido": "max", "tipo": "cualitativo" }
+  ],
+  "escalaCualitativa": [
+    { "etiqueta": "Muchos", "valor": 0 },
+    { "etiqueta": "Significativos", "valor": 0.25 },
+    { "etiqueta": "Moderados", "valor": 0.5 },
+    { "etiqueta": "Pocos", "valor": 0.75 },
+    { "etiqueta": "Insignificantes", "valor": 1 }
+  ],
+  "matriz": {
+    "A1": { "c_beneficio": 100, "c_turismo": 25, "c_capital": 6000, "c_deterioro": 2000, "c_fertilizantes": 180, "c_legales": "Significativos" },
+    "A2": { "c_beneficio": 90, "c_turismo": 15, "c_capital": 4000, "c_deterioro": 1600, "c_fertilizantes": 150, "c_legales": "Muchos" },
+    "A3": { "c_beneficio": 85, "c_turismo": 7, "c_capital": 3000, "c_deterioro": 1200, "c_fertilizantes": 110, "c_legales": "Moderados" },
+    "A4": { "c_beneficio": 80, "c_turismo": 10, "c_capital": 2500, "c_deterioro": 1200, "c_fertilizantes": 100, "c_legales": "Pocos" },
+    "A5": { "c_beneficio": 65, "c_turismo": 20, "c_capital": 3500, "c_deterioro": 1000, "c_fertilizantes": 130, "c_legales": "Insignificantes" },
+    "A6": { "c_beneficio": 50, "c_turismo": 15, "c_capital": 4000, "c_deterioro": 900, "c_fertilizantes": 80, "c_legales": "Significativos" }
+  },
+  "jerarquia": {
+    "id": "meta",
+    "nombre": "Planificación de la región",
+    "hijos": [
+      { "id": "n_eco", "nombre": "Económico", "hijos": [
+        { "id": "h_beneficio", "criterio": "c_beneficio" },
+        { "id": "h_turismo", "criterio": "c_turismo" },
+        { "id": "h_capital", "criterio": "c_capital" }
+      ]},
+      { "id": "n_amb", "nombre": "Ambiental", "hijos": [
+        { "id": "h_deterioro", "criterio": "c_deterioro" },
+        { "id": "h_fertilizantes", "criterio": "c_fertilizantes" }
+      ]},
+      { "id": "n_leg", "nombre": "Legal", "hijos": [
+        { "id": "h_legales", "criterio": "c_legales" }
+      ]}
+    ]
+  },
+  "juicios": {
+    "meta": { "orden": ["n_eco", "n_amb", "n_leg"], "valores": [[1, 0.5, 5], [2, 1, 4], [0.2, 0.25, 1]] },
+    "n_eco": { "orden": ["h_beneficio", "h_turismo", "h_capital"], "valores": [[1, 7, 6], [0.14285714285714285, 1, 2], [0.16666666666666666, 0.5, 1]] },
+    "n_amb": { "orden": ["h_deterioro", "h_fertilizantes"], "valores": [[1, 5], [0.2, 1]] }
+  },
+  "evaluacionAlternativas": "matriz",
+  "juiciosAlternativas": {},
+  "config": {
+    "metodoPesos": "aproximado",
+    "normalizacionCompromiso": "lineal",
+    "pesosCompromiso": "ahp",
+    "pesosDirectos": {},
+    "p": 3,
+    "montecarlo": { "corridas": 5000, "semilla": 42 }
+  },
+  "decisores": []
+}

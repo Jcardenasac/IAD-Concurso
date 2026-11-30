@@ -45,3 +45,8 @@ export function textoJuicio(a: string, b: string, valor: number): string {
   const paso = ESCALA[grado - 1];
   return `${ganador} es ${paso.textoClase ?? paso.texto} que ${perdedor} (${grado})`;
 }
+
+export function valorADeslizador(valor: number): number {
+  if (valor >= 1) return Math.min(8, Math.round(valor) - 1);
+  return -Math.min(8, Math.round(1 / valor) - 1);
+}

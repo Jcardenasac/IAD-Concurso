@@ -65,3 +65,34 @@ export function pesosGlobales(jerarquia: NodoJerarquia, locales: Record<string, 
   visitar(jerarquia, 1);
   return globales;
 }
+
+export function recorrer(raiz: NodoJerarquia): NodoJerarquia[] {
+  return [raiz, ...(raiz.hijos ?? []).flatMap(recorrer)];
+}
+
+export function esHoja(nodo: NodoJerarquia): boolean {
+  return nodo.hijos === undefined;
+}
+
+export function hojas(raiz: NodoJerarquia): NodoJerarquia[] {
+  return recorrer(raiz).filter(esHoja);
+}
+
+export function grupos(raiz: NodoJerarquia): NodoJerarquia[] {
+  return recorrer(raiz).filter((nodo) => !esHoja(nodo));
+}
+
+export function juicioPara(previo: Juicio | undefined, ids: string[]): Juicio {
+  const juicio = previo;
+  if (juicioCompleto(previo, ids)) return previo;
+  const valores = ids.map((a, i) =>
+    ids.map((b, j) => {
+      if (i === j || !juicio) return 1;
+      const fila = juicio.orden.indexOf(a);
+      const col = juicio.orden.indexOf(b);
+      const v = fila >= 0 && col >= 0 ? juicio.valores[fila]?.[col] : undefined;
+      return v !== undefined && Number.isFinite(v) && v > 0 ? v : 1;
+    }),
+  );
+  return { orden: ids, valores };
+}

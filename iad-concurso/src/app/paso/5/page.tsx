@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
-import { PasoEnConstruccion } from "@/components/steps/PasoEnConstruccion";
+import { Paso5Resultados } from "@/components/steps/Paso5Resultados";
+import { Protegido } from "@/components/steps/Protegido";
 
 export const metadata: Metadata = { title: "Paso 5 · Resultados AHP" };
 
 export default function Paso5() {
-  return <PasoEnConstruccion numero={5} />;
+  return (
+    <Protegido numero={5}>
+      <Paso5Resultados />
+    </Protegido>
+  );
 }

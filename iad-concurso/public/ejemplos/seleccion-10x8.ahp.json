@@ -1,0 +1,384 @@
+{
+  "version": 1,
+  "nombre": "Selección de un vehículo para una flota (10 × 8)",
+  "alternativas": [
+    {
+      "id": "V01",
+      "nombre": "V01"
+    },
+    {
+      "id": "V02",
+      "nombre": "V02"
+    },
+    {
+      "id": "V03",
+      "nombre": "V03"
+    },
+    {
+      "id": "V04",
+      "nombre": "V04"
+    },
+    {
+      "id": "V05",
+      "nombre": "V05"
+    },
+    {
+      "id": "V06",
+      "nombre": "V06"
+    },
+    {
+      "id": "V07",
+      "nombre": "V07"
+    },
+    {
+      "id": "V08",
+      "nombre": "V08"
+    },
+    {
+      "id": "V09",
+      "nombre": "V09"
+    },
+    {
+      "id": "V10",
+      "nombre": "V10"
+    }
+  ],
+  "criterios": [
+    {
+      "id": "c_precio",
+      "nombre": "Precio",
+      "unidad": "10^6 $",
+      "sentido": "min",
+      "tipo": "cuantitativo"
+    },
+    {
+      "id": "c_mant",
+      "nombre": "Mantenimiento",
+      "unidad": "10^6 $/año",
+      "sentido": "min",
+      "tipo": "cuantitativo"
+    },
+    {
+      "id": "c_consumo",
+      "nombre": "Consumo",
+      "unidad": "L/100 km",
+      "sentido": "min",
+      "tipo": "cuantitativo"
+    },
+    {
+      "id": "c_autonomia",
+      "nombre": "Autonomía",
+      "unidad": "km",
+      "sentido": "max",
+      "tipo": "cuantitativo"
+    },
+    {
+      "id": "c_potencia",
+      "nombre": "Potencia",
+      "unidad": "hp",
+      "sentido": "max",
+      "tipo": "cuantitativo"
+    },
+    {
+      "id": "c_seguridad",
+      "nombre": "Seguridad",
+      "unidad": "cualitativo",
+      "sentido": "max",
+      "tipo": "cualitativo"
+    },
+    {
+      "id": "c_co2",
+      "nombre": "Emisiones CO₂",
+      "unidad": "g/km",
+      "sentido": "min",
+      "tipo": "cuantitativo"
+    },
+    {
+      "id": "c_ruido",
+      "nombre": "Ruido",
+      "unidad": "dB",
+      "sentido": "min",
+      "tipo": "cuantitativo"
+    }
+  ],
+  "escalaCualitativa": [
+    {
+      "etiqueta": "Baja",
+      "valor": 0
+    },
+    {
+      "etiqueta": "Media",
+      "valor": 0.4
+    },
+    {
+      "etiqueta": "Alta",
+      "valor": 0.75
+    },
+    {
+      "etiqueta": "Muy alta",
+      "valor": 1
+    }
+  ],
+  "matriz": {
+    "V01": {
+      "c_precio": 92,
+      "c_mant": 4.1,
+      "c_consumo": 7.8,
+      "c_autonomia": 620,
+      "c_potencia": 150,
+      "c_seguridad": "Alta",
+      "c_co2": 182,
+      "c_ruido": 70
+    },
+    "V02": {
+      "c_precio": 105,
+      "c_mant": 3.6,
+      "c_consumo": 6.9,
+      "c_autonomia": 680,
+      "c_potencia": 165,
+      "c_seguridad": "Muy alta",
+      "c_co2": 160,
+      "c_ruido": 68
+    },
+    "V03": {
+      "c_precio": 78,
+      "c_mant": 4.8,
+      "c_consumo": 8.6,
+      "c_autonomia": 540,
+      "c_potencia": 130,
+      "c_seguridad": "Media",
+      "c_co2": 205,
+      "c_ruido": 73
+    },
+    "V04": {
+      "c_precio": 130,
+      "c_mant": 2.9,
+      "c_consumo": 5.2,
+      "c_autonomia": 750,
+      "c_potencia": 190,
+      "c_seguridad": "Muy alta",
+      "c_co2": 120,
+      "c_ruido": 64
+    },
+    "V05": {
+      "c_precio": 88,
+      "c_mant": 4.3,
+      "c_consumo": 8.1,
+      "c_autonomia": 600,
+      "c_potencia": 145,
+      "c_seguridad": "Media",
+      "c_co2": 190,
+      "c_ruido": 71
+    },
+    "V06": {
+      "c_precio": 150,
+      "c_mant": 2.5,
+      "c_consumo": 0,
+      "c_autonomia": 420,
+      "c_potencia": 200,
+      "c_seguridad": "Muy alta",
+      "c_co2": 0,
+      "c_ruido": 58
+    },
+    "V07": {
+      "c_precio": 95,
+      "c_mant": 4.5,
+      "c_consumo": 8.4,
+      "c_autonomia": 580,
+      "c_potencia": 140,
+      "c_seguridad": "Media",
+      "c_co2": 198,
+      "c_ruido": 72
+    },
+    "V08": {
+      "c_precio": 70,
+      "c_mant": 5.2,
+      "c_consumo": 9.4,
+      "c_autonomia": 500,
+      "c_potencia": 120,
+      "c_seguridad": "Baja",
+      "c_co2": 225,
+      "c_ruido": 75
+    },
+    "V09": {
+      "c_precio": 115,
+      "c_mant": 3.3,
+      "c_consumo": 6.4,
+      "c_autonomia": 700,
+      "c_potencia": 175,
+      "c_seguridad": "Alta",
+      "c_co2": 148,
+      "c_ruido": 66
+    },
+    "V10": {
+      "c_precio": 99,
+      "c_mant": 3.9,
+      "c_consumo": 7.2,
+      "c_autonomia": 650,
+      "c_potencia": 160,
+      "c_seguridad": "Alta",
+      "c_co2": 170,
+      "c_ruido": 69
+    }
+  },
+  "jerarquia": {
+    "id": "meta",
+    "nombre": "Mejor vehículo para la flota",
+    "hijos": [
+      {
+        "id": "n_eco",
+        "nombre": "Económico",
+        "hijos": [
+          {
+            "id": "h_precio",
+            "criterio": "c_precio"
+          },
+          {
+            "id": "h_mant",
+            "criterio": "c_mant"
+          },
+          {
+            "id": "h_consumo",
+            "criterio": "c_consumo"
+          }
+        ]
+      },
+      {
+        "id": "n_tec",
+        "nombre": "Técnico",
+        "hijos": [
+          {
+            "id": "h_autonomia",
+            "criterio": "c_autonomia"
+          },
+          {
+            "id": "h_potencia",
+            "criterio": "c_potencia"
+          },
+          {
+            "id": "h_seguridad",
+            "criterio": "c_seguridad"
+          }
+        ]
+      },
+      {
+        "id": "n_amb",
+        "nombre": "Ambiental",
+        "hijos": [
+          {
+            "id": "h_co2",
+            "criterio": "c_co2"
+          },
+          {
+            "id": "h_ruido",
+            "criterio": "c_ruido"
+          }
+        ]
+      }
+    ]
+  },
+  "juicios": {
+    "meta": {
+      "orden": [
+        "n_eco",
+        "n_tec",
+        "n_amb"
+      ],
+      "valores": [
+        [
+          1,
+          2,
+          3
+        ],
+        [
+          0.5,
+          1,
+          2
+        ],
+        [
+          0.3333333333333333,
+          0.5,
+          1
+        ]
+      ]
+    },
+    "n_eco": {
+      "orden": [
+        "h_precio",
+        "h_mant",
+        "h_consumo"
+      ],
+      "valores": [
+        [
+          1,
+          3,
+          0.25
+        ],
+        [
+          0.3333333333333333,
+          1,
+          5
+        ],
+        [
+          4,
+          0.2,
+          1
+        ]
+      ]
+    },
+    "n_tec": {
+      "orden": [
+        "h_autonomia",
+        "h_potencia",
+        "h_seguridad"
+      ],
+      "valores": [
+        [
+          1,
+          3,
+          0.5
+        ],
+        [
+          0.3333333333333333,
+          1,
+          0.25
+        ],
+        [
+          2,
+          4,
+          1
+        ]
+      ]
+    },
+    "n_amb": {
+      "orden": [
+        "h_co2",
+        "h_ruido"
+      ],
+      "valores": [
+        [
+          1,
+          3
+        ],
+        [
+          0.3333333333333333,
+          1
+        ]
+      ]
+    }
+  },
+  "evaluacionAlternativas": "matriz",
+  "juiciosAlternativas": {},
+  "config": {
+    "metodoPesos": "vectorPropio",
+    "normalizacionCompromiso": "lineal",
+    "pesosCompromiso": "ahp",
+    "pesosDirectos": {},
+    "p": 3,
+    "montecarlo": {
+      "corridas": 5000,
+      "semilla": 42
+    }
+  },
+  "decisores": []
+}

@@ -188,3 +188,56 @@
 .manual {
   color: var(--accent);
 }
+
+.info {
+  position: relative;
+  display: inline-block;
+  font-family: var(--font-body), sans-serif;
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.info > button {
+  min-width: 28px;
+  min-height: 28px;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+}
+
+.info > [role="tooltip"] {
+  position: absolute;
+  z-index: 10;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  width: max-content;
+  max-width: 280px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  text-align: left;
+  white-space: normal;
+  transform: translateX(-50%);
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 150ms;
+}
+
+.info:hover > [role="tooltip"],
+.info > button:focus-visible + [role="tooltip"] {
+  visibility: visible;
+  opacity: 1;
+}
+
+.grafico {
+  display: grid;
+}
+
+.grafico > button {
+  justify-self: end;
+}

@@ -1,0 +1,9 @@
+Alternativa,Beneficio,Turismo,Capital,Deterioro,Fertilizantes,Problemas legales
+sentido,max,max,min,min,min,max
+unidad,10^6 $,negocios,10^6 $,m³,ton,cualitativo
+A1,100,25,6000,2000,180,Significativos
+A2,90,15,4000,1600,150,Muchos
+A3,85,7,3000,1200,110,Moderados
+A4,80,10,2500,1200,100,Pocos
+A5,65,20,3500,1000,130,Insignificantes
+A6,50,15,4000,900,80,Significativos

@@ -2,6 +2,7 @@
 
 import { useRef, useState, type ChangeEvent } from "react";
 import { Aviso } from "@/components/ui/Aviso";
+import { descargar } from "@/components/ui/descargar";
 import ui from "@/components/ui/ui.module.css";
 import { EJEMPLOS } from "@/model/ejemplos";
 import { abrirModelo, guardarModelo } from "@/model/io-json";
@@ -14,13 +15,8 @@ export function Header() {
   const archivo = useRef<HTMLInputElement>(null);
   const [error, setError] = useState("");
 
-  const guardar = () => {
-    const enlace = document.createElement("a");
-    enlace.href = URL.createObjectURL(new Blob([guardarModelo(modelo)], { type: "application/json" }));
-    enlace.download = `${modelo.nombre.trim() || "modelo"}.ahp.json`;
-    enlace.click();
-    URL.revokeObjectURL(enlace.href);
-  };
+  const guardar = () =>
+    descargar(`${modelo.nombre.trim() || "modelo"}.ahp.json`, new Blob([guardarModelo(modelo)], { type: "application/json" }));
 
   const abrir = async (evento: ChangeEvent<HTMLInputElement>) => {
     const elegido = evento.target.files?.[0];

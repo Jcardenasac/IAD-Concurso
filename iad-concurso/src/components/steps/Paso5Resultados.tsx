@@ -5,6 +5,7 @@ import { EChart, PALETA } from "@/components/charts/EChart";
 import { HelpPanel } from "@/components/layout/HelpPanel";
 import estilos from "@/components/layout/layout.module.css";
 import { Formula } from "@/components/ui/Formula";
+import { Info } from "@/components/ui/Info";
 import { formato } from "@/components/ui/formato";
 import ui from "@/components/ui/ui.module.css";
 import { useModelo, useResultado } from "@/model/store";
@@ -64,10 +65,14 @@ export function Paso5Resultados() {
           </div>
         </div>
 
-        <h2>Ranking y aporte de cada criterio</h2>
+        <h2>
+          Ranking y aporte de cada criterio{" "}
+          <Info termino="aporte">Cada tramo es w·p: el peso global del criterio por el valor normalizado de la alternativa.</Info>
+        </h2>
         <EChart
           opcion={opcion}
           alto={Math.max(320, 120 + alternativas.length * 36)}
+          archivo="ranking-ahp"
           titulo="Barras horizontales apiladas con el aporte de cada criterio a la calificación de cada alternativa"
         />
 

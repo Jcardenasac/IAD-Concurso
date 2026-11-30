@@ -287,7 +287,7 @@ Las funciones reciben y devuelven arreglos simples de números.
 - `dominadas(Zprima)`: A_i domina a A_j si `Z'_i ≥ Z'_j` en todos los criterios y es mayor en al menos uno. Devuelve la lista `{dominada, por}`.
 
 ### 6.8 `compromise.ts`
-- Normalización según `config.normalizacionCompromiso`: `lineal` = `(x − anti)/(ideal − anti)`, donde ideal es el mejor valor según el sentido. Con `vectorial` o `suma`, el ideal y el anti-ideal se recalculan sobre los valores normalizados y se aplica la misma fórmula lineal encima.
+- Normalización según `config.normalizacionCompromiso`: `lineal` = brecha `d = (ideal − x)/(ideal − anti)`, donde ideal es el mejor valor según el sentido. Con `vectorial` (`v = x/‖x‖`) o `suma` (`v = x/Σx`) la brecha es `|ideal_v − v|` sobre los valores normalizados (aplicar la fórmula lineal encima daría lo mismo que la lineal, porque es invariante a la escala).
 - `distancia(zNorm_j, w, p)`: `L_p = (Σ_i (w_i · (1 − z_ij))^p)^(1/p)`; para p = ∞: `max_i w_i · (1 − z_ij)`.
 - `compromiso(matriz, w, pUsuario)` → distancias y rankings para L1, L2, L∞ y Lp (menor es mejor).
 - `conjuntoCompromiso`: unión de las alternativas que quedan de primeras en L1, L2 y L∞.
@@ -496,7 +496,7 @@ Reglas:
 |---|---|---|---|
 | 0 · Base | 26–27 nov | **Hecho (26 nov), publicado en https://iad-concurso-nu.vercel.app desde la cuenta del creador del repositorio.** Proyecto Next.js (`create-next-app`, sin Tailwind, con `src/`), Vitest configurado, estructura, LICENSE, tokens, fuentes, layout de `/paso` con Stepper y 8 páginas vacías, store con rehidratación, `saaty`, `weights`, `consistency`, `hierarchy` + pruebas del Caso A (pesos) y Caso B. Publicación en Vercel. | Pruebas en verde y enlace de Vercel funcionando |
 | 1 · Flujo AHP | 28 nov – 1 dic | **Hecho en código el 30 nov.** `normalize`, `ahp`, `dominance` + pruebas. Pantallas 1 a 5 con el ejemplo de la Clase 13 precargado. Guardar/abrir `.ahp.json`. | Se reproduce el orden A5, A4, A3, A6, A2, A1 desde la interfaz (entrega E2) |
-| 2 · Completar | 2–5 dic | `compromise`, `sensitivity`, `random`, `montecarlo`, `validate` + pruebas. Pantallas 6 a 8. Importar CSV/Excel. Exportar CSV/Excel/PNG/reporte. Ejemplo de 10 × 8. Tooltips en todo. | Checklist de la sección 3 completo |
+| 2 · Completar | 2–5 dic | **Hecho en código el 30 nov.** `compromise`, `sensitivity`, `random`, `montecarlo`, `validate` + pruebas. Pantallas 6 a 8. Importar CSV/Excel. Exportar CSV/Excel/PNG/reporte. Ejemplo de 10 × 8. Tooltips en todo. | Checklist de la sección 3 completo |
 | 3 · Cierre | 6–8 dic | README final, pulido de accesibilidad y responsive, bonificación AHP grupal si hay tiempo, prueba con 2 personas externas usando solo el manual. | Entrega E3 lista |
 
 Fuera del código (lo hace el equipo): manual de uso en PDF con capturas y glosario, video de 5 a 8 min, ensayo de la sustentación.

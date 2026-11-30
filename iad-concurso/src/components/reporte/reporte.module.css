@@ -1,0 +1,39 @@
+.hoja {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+
+.acciones {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.hoja table {
+  margin-bottom: 24px;
+  font-size: 0.875rem;
+}
+
+@media print {
+  .acciones {
+    display: none;
+  }
+
+  :global(body) {
+    background: #fff;
+  }
+
+  .hoja,
+  .hoja * {
+    color: #000 !important;
+  }
+
+  .hoja h2 {
+    break-after: avoid;
+  }
+
+  .hoja table {
+    break-inside: avoid;
+  }
+}

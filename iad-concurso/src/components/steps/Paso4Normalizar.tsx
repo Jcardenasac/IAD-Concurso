@@ -6,6 +6,7 @@ import { HelpPanel } from "@/components/layout/HelpPanel";
 import estilos from "@/components/layout/layout.module.css";
 import { Aviso } from "@/components/ui/Aviso";
 import { Formula } from "@/components/ui/Formula";
+import { Info } from "@/components/ui/Info";
 import { formato } from "@/components/ui/formato";
 import ui from "@/components/ui/ui.module.css";
 import { useModelo, useResultado } from "@/model/store";
@@ -99,8 +100,14 @@ export function Paso4Normalizar() {
           </Aviso>
         )}
 
-        <h2>Perfil de las alternativas (Z′)</h2>
-        <EChart opcion={opcion} titulo="Gráfico de líneas con el valor Z′ de cada alternativa en cada criterio" />
+        <h2>
+          Perfil de las alternativas (Z′){" "}
+          <Info termino="dominada">
+            Una alternativa está dominada si otra es igual o mejor en todos los criterios y mejor en al menos uno. Nunca debería
+            elegirse.
+          </Info>
+        </h2>
+        <EChart opcion={opcion} archivo="perfil-alternativas" titulo="Gráfico de líneas con el valor Z′ de cada alternativa en cada criterio" />
 
         {calculo.dominadas.length === 0 ? (
           <Aviso tipo="ok">Ninguna alternativa está dominada.</Aviso>

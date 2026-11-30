@@ -1,11 +1,14 @@
 "use client";
 
+import { useRef, useState, type ChangeEvent } from "react";
 import { HelpPanel } from "@/components/layout/HelpPanel";
 import estilos from "@/components/layout/layout.module.css";
 import { Aviso } from "@/components/ui/Aviso";
 import { Formula } from "@/components/ui/Formula";
 import ui from "@/components/ui/ui.module.css";
 import { EJEMPLOS } from "@/model/ejemplos";
+import { aCSV, leerCSV, leerExcel, modeloATabla, tablaAModelo } from "@/model/io-tabla";
+import { descargar } from "@/components/ui/descargar";
 import { agregarHijo, filtrar, idsDelArbol, nuevoId } from "@/model/arbol";
 import type { Criterio, Modelo } from "@/model/schema";
 import { useModelo, useResultado } from "@/model/store";
@@ -20,6 +23,25 @@ export function Paso1Datos() {
   const { erroresDatos } = useResultado();
   const errores = (campo: string) => erroresDatos.filter((a) => a.campo === campo).map((a) => a.mensaje);
   const { alternativas, criterios, matriz, escalaCualitativa: escala } = modelo;
+  const archivo = useRef<HTMLInputElement>(null);
+  const [importacion, setImportacion] = useState<{ tipo: "ok" | "error"; texto: string } | null>(null);
+
+  const importar = async (evento: ChangeEvent<HTMLInputElement>) => {
+    const elegido = evento.target.files?.[0];
+    evento.target.value = "";
+    if (!elegido) return;
+    try {
+      const filas = /\.xlsx$/i.test(elegido.name) ? await leerExcel(await elegido.arrayBuffer()) : leerCSV(await elegido.text());
+      const nuevo = tablaAModelo(filas, modelo);
+      setModelo(nuevo);
+      setImportacion({
+        tipo: "ok",
+        texto: `Se importaron ${nuevo.alternativas.length} alternativas y ${nuevo.criterios.length} criterios de "${elegido.name}". Revisa el sentido y la unidad de cada criterio; la jerarquía quedó plana y los juicios en 1.`,
+      });
+    } catch (e) {
+      setImportacion({ tipo: "error", texto: (e as Error).message });
+    }
+  };
 
   const agregarAlternativa = () => {
     const id = nuevoId("A", alternativas.map((a) => a.id));
@@ -82,6 +104,10 @@ export function Paso1Datos() {
       <main className={estilos.tarjeta}>
         <h1>Paso 1 · Datos</h1>
         <div className={ui.barra}>
+          <button type="button" className={`${ui.boton} ${ui.principal}`} onClick={() => archivo.current?.click()}>
+            Importar CSV/Excel
+          </button>
+          <input ref={archivo} type="file" accept=".csv,.xlsx,text/csv" hidden onChange={importar} />
           <button type="button" className={ui.boton} onClick={agregarAlternativa}>
             + Alternativa
           </button>
@@ -91,7 +117,15 @@ export function Paso1Datos() {
           <button type="button" className={ui.boton} onClick={() => setModelo(EJEMPLOS[0].modelo)}>
             Cargar ejemplo de la Clase 13
           </button>
+          <button
+            type="button"
+            className={ui.boton}
+            onClick={() => descargar("plantilla-matriz.csv", new Blob([aCSV(modeloATabla(modelo))], { type: "text/csv;charset=utf-8" }))}
+          >
+            Descargar plantilla CSV
+          </button>
         </div>
+        {importacion && <Aviso tipo={importacion.tipo}>{importacion.texto}</Aviso>}
 
         <div className={ui.desplazable}>
           <table className={ui.tabla}>
@@ -294,6 +328,10 @@ export function Paso1Datos() {
           </p>
           <p>
             <strong>Sentido:</strong> Máx si más es mejor (beneficio), Mín si menos es mejor (costo).
+          </p>
+          <p>
+            <strong>CSV o Excel:</strong> primera fila con los nombres de los criterios y primera columna con el de cada alternativa.
+            Pueden venir las filas opcionales <code>sentido</code> (max/min) y <code>unidad</code>.
           </p>
           <p>
             <strong>Cualitativo:</strong> se elige una etiqueta y se usa su valor de la escala; siempre se maximiza.

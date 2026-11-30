@@ -73,3 +73,26 @@ export function validarJerarquia(jerarquia: NodoJerarquia, criterios: Modelo["cr
   });
   return avisos;
 }
+
+export function validarCompromiso(m: Pick<Modelo, "criterios" | "config">): Aviso[] {
+  const avisos: Aviso[] = [];
+  if (!(m.config.p >= 1)) avisos.push({ campo: "p", mensaje: "p debe ser un número mayor o igual que 1." });
+  if (m.config.pesosCompromiso === "directos") {
+    const pesos = m.criterios.map((c) => m.config.pesosDirectos[c.id]);
+    m.criterios.forEach((c, i) => {
+      if (!(pesos[i] >= 0)) avisos.push({ campo: `peso:${c.id}`, mensaje: `El peso de ${c.nombre} debe ser un número ≥ 0.` });
+    });
+    const suma = pesos.reduce((s, x) => s + (x >= 0 ? x : 0), 0);
+    if (Math.abs(suma - 1) > 0.001)
+      avisos.push({ campo: "pesos", mensaje: `Los pesos suman ${suma.toFixed(3).replace(".", ",")} y deben sumar 1.` });
+  }
+  return avisos;
+}
+
+export function validarMontecarlo(corridas: number, semilla: number): Aviso[] {
+  const avisos: Aviso[] = [];
+  if (!(Number.isInteger(corridas) && corridas >= 100 && corridas <= 100000))
+    avisos.push({ campo: "corridas", mensaje: "Las corridas deben ser un entero entre 100 y 100 000." });
+  if (!Number.isInteger(semilla)) avisos.push({ campo: "semilla", mensaje: "La semilla debe ser un número entero." });
+  return avisos;
+}

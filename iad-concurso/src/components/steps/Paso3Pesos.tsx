@@ -6,6 +6,7 @@ import estilos from "@/components/layout/layout.module.css";
 import { Aviso } from "@/components/ui/Aviso";
 import { Formula } from "@/components/ui/Formula";
 import { formato, fraccion } from "@/components/ui/formato";
+import { Info } from "@/components/ui/Info";
 import { SaatySlider } from "@/components/ui/SaatySlider";
 import ui from "@/components/ui/ui.module.css";
 import { consistencia, indiceAleatorio, juiciosInconsistentes } from "@/engine/consistency";
@@ -121,7 +122,11 @@ function Comparador({ pestana, metodo }: { pestana: Pestana; metodo: MetodoPesos
 
       <section className={ui.cifra} style={{ marginTop: 16 }} aria-labelledby={`rc-${pestana.id}`}>
         <h3 id={`rc-${pestana.id}`} style={{ marginTop: 0 }}>
-          Consistencia
+          Consistencia{" "}
+          <Info termino="RC">
+            Razón de consistencia: compara la incoherencia de los juicios (IC) con la de juicios al azar (IA). Si RC ≤ 0,10 se
+            aceptan.
+          </Info>
         </h3>
         <Formula bloque tex={`RC = \\frac{IC}{IA} = \\frac{${formato(c.IC, 4).replace(",", "{,}")}}{${formato(indiceAleatorio(n), 2).replace(",", "{,}")}}`} />
         <strong style={{ color: c.aceptable ? "var(--ok)" : "var(--warning)" }}>RC = {formato(c.RC, 4)}</strong>
@@ -130,6 +135,9 @@ function Comparador({ pestana, metodo }: { pestana: Pestana; metodo: MetodoPesos
           <span className={estilos.limite} />
         </div>
         <span>
+          <Info termino="IC">
+            Índice de consistencia: (λmáx − n)/(n − 1). Vale 0 si todos los juicios son coherentes entre sí.
+          </Info>{" "}
           λmáx = {formato(c.lambdaMax, 4)} · IC = {formato(c.IC, 4)} · límite 0,10{n > 10 ? " · IA extendido con 1,49 para n > 10" : ""}
           {n <= 2 ? " · con 2 elementos la matriz siempre es consistente" : ""}
         </span>
@@ -203,6 +211,10 @@ export function Paso3Pesos() {
         <div className={ui.barra}>
           <label>
             Método de pesos{" "}
+            <Info termino="vector propio">
+              El vector propio principal w cumple A·w = λmáx·w. Es el método de Saaty; la media geométrica y el aproximado dan
+              valores muy parecidos si los juicios son consistentes.
+            </Info>{" "}
             <select
               className={ui.control}
               value={modelo.config.metodoPesos}

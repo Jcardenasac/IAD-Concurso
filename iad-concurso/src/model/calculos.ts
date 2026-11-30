@@ -1,9 +1,11 @@
 import { calificacionAHP, ordenPorPuesto, ranking } from "@/engine/ahp";
+import { compromiso, type Compromiso } from "@/engine/compromise";
 import { dominadas, type Dominancia } from "@/engine/dominance";
 import { grupos, hojas, juicioPara, pesosGlobales, pesosLocales, type Juicios, type PesosLocales } from "@/engine/hierarchy";
 import { leerNumero, minMax, normalizarAHP, transponer } from "@/engine/normalize";
 import type { Matriz } from "@/engine/saaty";
-import { validarDatos, validarJerarquia, type Aviso } from "@/engine/validate";
+import { reajustar } from "@/engine/sensitivity";
+import { validarCompromiso, validarDatos, validarJerarquia, type Aviso } from "@/engine/validate";
 import { calcularPesos } from "@/engine/weights";
 import type { Modelo } from "./schema";
 
@@ -21,6 +23,9 @@ export interface Calculo {
   puestos: number[];
   orden: number[];
   dominadas: Dominancia[];
+  pesosCompromiso: number[];
+  erroresCompromiso: Aviso[];
+  compromiso: Compromiso | null;
 }
 
 export interface Resultado {
@@ -84,6 +89,10 @@ export function calcular(m: Modelo): Resultado {
 
   const { C, aportes } = calificacionAHP(normalizado.P, w);
   const puestos = ranking(C, true);
+  const erroresCompromiso = validarCompromiso(m);
+  const pesosCompromiso = m.config.pesosCompromiso === "ahp" ? w : m.criterios.map((c) => m.config.pesosDirectos[c.id] ?? 0);
+  const sentidos = m.criterios.map((c) => (X && c.tipo === "cuantitativo" ? c.sentido : "max"));
+  const datosCompromiso = X ?? normalizado.P;
   return {
     erroresDatos,
     erroresJerarquia,
@@ -99,6 +108,29 @@ export function calcular(m: Modelo): Resultado {
       puestos,
       orden: ordenPorPuesto(puestos),
       dominadas: dominadas(normalizado.Zprima),
+      pesosCompromiso,
+      erroresCompromiso,
+      compromiso: erroresCompromiso.length
+        ? null
+        : compromiso(datosCompromiso, sentidos, pesosCompromiso, m.config.p, m.config.normalizacionCompromiso),
     },
+  };
+}
+
+export function nodosConHermanos(m: Modelo) {
+  return grupos(m.jerarquia).filter((nodo) => (nodo.hijos?.length ?? 0) >= 2);
+}
+
+export function sensibilidad(m: Modelo, c: Calculo, padreId: string, hijoId: string): (t: number) => number[] {
+  const hijos = nodosConHermanos(m).find((n) => n.id === padreId)?.hijos?.map((h) => h.id) ?? [];
+  const k = hijos.indexOf(hijoId);
+  const base = hijos.map((id) => c.locales.pesos[id]);
+  const hojaDe = Object.fromEntries(hojas(m.jerarquia).map((h) => [h.criterio, h.id]));
+  return (t) => {
+    const nuevos = reajustar(base, k, t);
+    const locales = { ...c.locales.pesos, ...Object.fromEntries(hijos.map((id, i) => [id, nuevos[i]])) };
+    const globales = pesosGlobales(m.jerarquia, locales);
+    const w = m.criterios.map((cr) => globales[hojaDe[cr.id]]);
+    return calificacionAHP(c.P, w).C;
   };
 }

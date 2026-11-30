@@ -4,6 +4,7 @@ import { HelpPanel } from "@/components/layout/HelpPanel";
 import estilos from "@/components/layout/layout.module.css";
 import { Aviso } from "@/components/ui/Aviso";
 import { Formula } from "@/components/ui/Formula";
+import { Info } from "@/components/ui/Info";
 import { formato } from "@/components/ui/formato";
 import ui from "@/components/ui/ui.module.css";
 import { esHoja, grupos, hojas, recorrer, type NodoJerarquia } from "@/engine/hierarchy";
@@ -164,7 +165,10 @@ export function Paso2Jerarquia() {
 
       <div className={estilos.lateral}>
         <section className={estilos.tarjeta} aria-labelledby="titulo-globales">
-          <h2 id="titulo-globales">Pesos globales</h2>
+          <h2 id="titulo-globales">
+            Pesos globales{" "}
+            <Info termino="peso global">Producto de los pesos locales desde la meta hasta la hoja. Todos suman 1.</Info>
+          </h2>
           {calculo ? (
             criterios
               .map((c, i) => ({ c, w: calculo.w[i] }))

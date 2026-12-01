@@ -125,8 +125,18 @@
 
 @media (max-width: 800px) {
   .cuerpo {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     padding: 16px;
+  }
+
+  .tarjeta {
+    padding: 16px;
+  }
+
+  .pasos,
+  .encabezado,
+  .pie {
+    padding-inline: 16px;
   }
 }
 

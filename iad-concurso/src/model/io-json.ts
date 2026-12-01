@@ -50,7 +50,10 @@ export function leerModelo(dato: unknown): Modelo {
     juiciosAlternativas: (dato.juiciosAlternativas ?? {}) as Modelo["juiciosAlternativas"],
     evaluacionAlternativas: dato.evaluacionAlternativas === "pareada" ? "pareada" : "matriz",
     config: { ...base.config, ...(esObjeto(dato.config) ? dato.config : {}) },
-    decisores: Array.isArray(dato.decisores) ? dato.decisores : [],
+    decisores: (Array.isArray(dato.decisores) ? dato.decisores : []).filter(
+      (d): d is Modelo["decisores"][number] =>
+        esObjeto(d) && typeof d.nombre === "string" && Array.isArray(d.alternativas) && esObjeto(d.juicios) && esObjeto(d.juiciosAlternativas),
+    ),
   };
 }
 

@@ -48,15 +48,15 @@ export function Reporte() {
       {Object.entries(datos.hojas).map(([nombre, filas]) => (
         <section key={nombre}>
           <h2>{nombre}</h2>
-          <table className={ui.tabla}>
-            <tbody>
-              {filas.map((fila, i) => (
-                <tr key={i}>
-                  {fila.map((x, k) => (i === 0 || k === 0 ? <th key={k}>{celda(x)}</th> : <td key={k}>{celda(x)}</td>))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className={ui.desplazable}>
+            <table className={ui.tabla}>
+              <tbody>
+                {filas.map((fila, i) => (
+                  <tr key={i}>{fila.map((x, k) => (i === 0 || k === 0 ? <th key={k}>{celda(x)}</th> : <td key={k}>{celda(x)}</td>))}</tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </section>
       ))}
     </main>

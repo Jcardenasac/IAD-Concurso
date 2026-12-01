@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState, type ChangeEvent } from "react";
 import { HelpPanel } from "@/components/layout/HelpPanel";
 import estilos from "@/components/layout/layout.module.css";
 import { Aviso } from "@/components/ui/Aviso";
@@ -13,7 +13,9 @@ import { consistencia, indiceAleatorio, juiciosInconsistentes } from "@/engine/c
 import { grupos, hojas } from "@/engine/hierarchy";
 import { deslizadorAValor, valorADeslizador, type Matriz } from "@/engine/saaty";
 import { calcularPesos, type MetodoPesos } from "@/engine/weights";
-import { matrizAlternativas } from "@/model/calculos";
+import { cobertura, combinarDecisores, decisorDe, matrizAlternativas, nodosDeJuicio } from "@/model/calculos";
+import { abrirModelo } from "@/model/io-json";
+import type { Modelo } from "@/model/schema";
 import { useModelo, useResultado } from "@/model/store";
 
 const METODOS: { id: MetodoPesos; nombre: string }[] = [
@@ -87,36 +89,39 @@ function Comparador({ pestana, metodo }: { pestana: Pestana; metodo: MetodoPesos
             </table>
           </div>
           <p className={ui.secundario}>
-            <span className={ui.manual}>Azul</span>: lo que ingresaste. Gris: se completa solo (<Formula tex="a_{ji} = 1/a_{ij}" />).
+            <span className={ui.manual}>Azul</span>: lo que ingresaste. Gris: se completa solo (<Formula tex="a_{ji} = 1/a_{ij}" />
+            ).
           </p>
         </section>
 
         <section>
           <h3>Pesos por método</h3>
-          <table className={ui.tabla}>
-            <thead>
-              <tr>
-                <th scope="col">Elemento</th>
-                {METODOS.map((m) => (
-                  <th key={m.id} scope="col" className={m.id === metodo ? ui.manual : undefined}>
-                    {m.nombre}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {nombres.map((nombre, i) => (
-                <tr key={nombre}>
-                  <th scope="row">{nombre}</th>
+          <div className={ui.desplazable}>
+            <table className={ui.tabla}>
+              <thead>
+                <tr>
+                  <th scope="col">Elemento</th>
                   {METODOS.map((m) => (
-                    <td key={m.id} className={m.id === metodo ? ui.manual : undefined}>
-                      {formato(pesos[m.id][i], 4)}
-                    </td>
+                    <th key={m.id} scope="col" className={m.id === metodo ? ui.manual : undefined}>
+                      {m.nombre}
+                    </th>
                   ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {nombres.map((nombre, i) => (
+                  <tr key={nombre}>
+                    <th scope="row">{nombre}</th>
+                    {METODOS.map((m) => (
+                      <td key={m.id} className={m.id === metodo ? ui.manual : undefined}>
+                        {formato(pesos[m.id][i], 4)}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </section>
       </div>
 
@@ -124,21 +129,21 @@ function Comparador({ pestana, metodo }: { pestana: Pestana; metodo: MetodoPesos
         <h3 id={`rc-${pestana.id}`} style={{ marginTop: 0 }}>
           Consistencia{" "}
           <Info termino="RC">
-            Razón de consistencia: compara la incoherencia de los juicios (IC) con la de juicios al azar (IA). Si RC ≤ 0,10 se
-            aceptan.
+            Razón de consistencia: compara la incoherencia de los juicios (IC) con la de juicios al azar (IA). Si RC ≤ 0,10 se aceptan.
           </Info>
         </h3>
-        <Formula bloque tex={`RC = \\frac{IC}{IA} = \\frac{${formato(c.IC, 4).replace(",", "{,}")}}{${formato(indiceAleatorio(n), 2).replace(",", "{,}")}}`} />
+        <Formula
+          bloque
+          tex={`RC = \\frac{IC}{IA} = \\frac{${formato(c.IC, 4).replace(",", "{,}")}}{${formato(indiceAleatorio(n), 2).replace(",", "{,}")}}`}
+        />
         <strong style={{ color: c.aceptable ? "var(--ok)" : "var(--warning)" }}>RC = {formato(c.RC, 4)}</strong>
         <div className={estilos.medidor} aria-hidden="true">
           <div style={{ width: `${Math.min(c.RC / 0.2, 1) * 100}%`, background: c.aceptable ? "var(--ok)" : "var(--warning)" }} />
           <span className={estilos.limite} />
         </div>
         <span>
-          <Info termino="IC">
-            Índice de consistencia: (λmáx − n)/(n − 1). Vale 0 si todos los juicios son coherentes entre sí.
-          </Info>{" "}
-          λmáx = {formato(c.lambdaMax, 4)} · IC = {formato(c.IC, 4)} · límite 0,10{n > 10 ? " · IA extendido con 1,49 para n > 10" : ""}
+          <Info termino="IC">Índice de consistencia: (λmáx − n)/(n − 1). Vale 0 si todos los juicios son coherentes entre sí.</Info> λmáx ={" "}
+          {formato(c.lambdaMax, 4)} · IC = {formato(c.IC, 4)} · límite 0,10{n > 10 ? " · IA extendido con 1,49 para n > 10" : ""}
           {n <= 2 ? " · con 2 elementos la matriz siempre es consistente" : ""}
         </span>
         {c.aceptable ? (
@@ -149,8 +154,8 @@ function Comparador({ pestana, metodo }: { pestana: Pestana; metodo: MetodoPesos
             <ul>
               {revisar.map(({ i, j, actual, sugerido }) => (
                 <li key={`${i}-${j}`}>
-                  {nombres[i]} vs {nombres[j]}: dice {fraccion(actual)}, sugerido ≈ {fraccion(deslizadorAValor(valorADeslizador(sugerido)))} (
-                  {formato(sugerido, 2)}){" "}
+                  {nombres[i]} vs {nombres[j]}: dice {fraccion(actual)}, sugerido ≈ {fraccion(deslizadorAValor(valorADeslizador(sugerido)))}{" "}
+                  ({formato(sugerido, 2)}){" "}
                   <button
                     type="button"
                     className={`${ui.boton} ${ui.compacto}`}
@@ -169,6 +174,122 @@ function Comparador({ pestana, metodo }: { pestana: Pestana; metodo: MetodoPesos
         )}
       </section>
     </>
+  );
+}
+
+function Grupal({ modelo }: { modelo: Modelo }) {
+  const { cambiar } = useModelo.getState();
+  const archivo = useRef<HTMLInputElement>(null);
+  const [nombre, setNombre] = useState("");
+  const [mensaje, setMensaje] = useState<{ tipo: "ok" | "error"; texto: string } | null>(null);
+  const { decisores } = modelo;
+  const total = nodosDeJuicio(modelo).length;
+
+  const guardarPropios = () => {
+    const texto = nombre.trim() || `Decisor ${decisores.length + 1}`;
+    cambiar({ decisores: [...decisores, decisorDe(modelo, texto)] });
+    setNombre("");
+    setMensaje({ tipo: "ok", texto: `Se guardaron los juicios actuales como "${texto}".` });
+  };
+
+  const importar = async (e: ChangeEvent<HTMLInputElement>) => {
+    const archivos = [...(e.target.files ?? [])];
+    e.target.value = "";
+    try {
+      const nuevos = await Promise.all(
+        archivos.map(async (f) => {
+          const otro = abrirModelo(await f.text());
+          return decisorDe(otro, otro.nombre.trim() || f.name.replace(/\.ahp\.json$|\.json$/, ""));
+        }),
+      );
+      const sinNodos = nuevos.filter((d) => cobertura(modelo, d) === 0).map((d) => d.nombre);
+      if (sinNodos.length) throw new Error(`${sinNodos.join(", ")} no comparte ningún nodo con este modelo (la jerarquía es distinta).`);
+      cambiar({ decisores: [...decisores, ...nuevos] });
+      setMensaje({ tipo: "ok", texto: `Se agregaron ${nuevos.length} decisor(es).` });
+    } catch (error) {
+      setMensaje({ tipo: "error", texto: (error as Error).message });
+    }
+  };
+
+  const combinar = () => {
+    cambiar(combinarDecisores(modelo));
+    setMensaje({ tipo: "ok", texto: `Los juicios del modelo son ahora la media geométrica de ${decisores.length} decisores.` });
+  };
+
+  return (
+    <section aria-labelledby="titulo-grupal" style={{ marginTop: 32 }}>
+      <h2 id="titulo-grupal">
+        AHP grupal{" "}
+        <Info termino="AHP grupal">
+          Cada decisor hace sus propias comparaciones. Los juicios se combinan celda a celda con la media geométrica, que conserva la
+          reciprocidad de la matriz.
+        </Info>
+      </h2>
+      <p className={ui.secundario}>
+        Guarda los juicios de cada persona o agrega los archivos .ahp.json que cada una hizo con la misma jerarquía. Luego combínalos.
+      </p>
+      <div className={ui.barra}>
+        <label>
+          Nombre del decisor{" "}
+          <input
+            className={ui.control}
+            value={nombre}
+            placeholder={`Decisor ${decisores.length + 1}`}
+            onChange={(e) => setNombre(e.target.value)}
+          />
+        </label>
+        <button type="button" className={ui.boton} onClick={guardarPropios}>
+          Guardar juicios actuales
+        </button>
+        <button type="button" className={ui.boton} onClick={() => archivo.current?.click()}>
+          Agregar desde .ahp.json
+        </button>
+        <input ref={archivo} type="file" accept=".json,application/json" multiple hidden onChange={importar} />
+      </div>
+      {decisores.length > 0 && (
+        <div className={ui.desplazable}>
+          <table className={ui.tabla}>
+            <caption className="sr-only">Decisores guardados</caption>
+            <thead>
+              <tr>
+                <th scope="col">Decisor</th>
+                <th scope="col">Nodos con juicios</th>
+                <th scope="col">
+                  <span className="sr-only">Acciones</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {decisores.map((d, k) => (
+                <tr key={k}>
+                  <th scope="row">{d.nombre}</th>
+                  <td>
+                    {cobertura(modelo, d)} de {total}
+                  </td>
+                  <td>
+                    <button
+                      type="button"
+                      className={`${ui.boton} ${ui.compacto}`}
+                      aria-label={`Quitar a ${d.nombre}`}
+                      onClick={() => cambiar({ decisores: decisores.filter((_, i) => i !== k) })}
+                    >
+                      Quitar
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <div className={ui.barra} style={{ marginTop: 12 }}>
+        <button type="button" className={`${ui.boton} ${ui.principal}`} disabled={decisores.length < 2} onClick={combinar}>
+          Combinar juicios (media geométrica)
+        </button>
+        {decisores.length < 2 && <span className={ui.secundario}>Se necesitan al menos 2 decisores.</span>}
+      </div>
+      {mensaje && <Aviso tipo={mensaje.tipo}>{mensaje.texto}</Aviso>}
+    </section>
   );
 }
 
@@ -212,8 +333,8 @@ export function Paso3Pesos() {
           <label>
             Método de pesos{" "}
             <Info termino="vector propio">
-              El vector propio principal w cumple A·w = λmáx·w. Es el método de Saaty; la media geométrica y el aproximado dan
-              valores muy parecidos si los juicios son consistentes.
+              El vector propio principal w cumple A·w = λmáx·w. Es el método de Saaty; la media geométrica y el aproximado dan valores muy
+              parecidos si los juicios son consistentes.
             </Info>{" "}
             <select
               className={ui.control}
@@ -267,12 +388,13 @@ export function Paso3Pesos() {
         ) : (
           <Aviso tipo="ok">Ningún nodo tiene 2 hijos o más: todos los pesos locales valen 1.</Aviso>
         )}
+        {actual && <Grupal modelo={modelo} />}
       </main>
 
       <HelpPanel>
         <p>
-          Cada juicio <Formula tex="a_{ij}" /> dice cuántas veces es más importante <Formula tex="i" /> que <Formula tex="j" /> en
-          la escala de Saaty (1 a 9).
+          Cada juicio <Formula tex="a_{ij}" /> dice cuántas veces es más importante <Formula tex="i" /> que <Formula tex="j" /> en la escala
+          de Saaty (1 a 9).
         </p>
         <p>
           <strong>Aproximado:</strong> normalizar cada columna y promediar filas.
@@ -286,6 +408,9 @@ export function Paso3Pesos() {
         </p>
         <Formula bloque tex="IC = \frac{\lambda_{\max} - n}{n - 1}, \quad RC = \frac{IC}{IA_n}" />
         <p>Si RC ≤ 0,10 los juicios se aceptan como consistentes.</p>
+        <p>
+          <strong>AHP grupal:</strong> con K decisores, cada celda es <Formula tex="a_{ij} = \left(\prod_k a_{ij}^{(k)}\right)^{1/K}" />.
+        </p>
       </HelpPanel>
     </>
   );

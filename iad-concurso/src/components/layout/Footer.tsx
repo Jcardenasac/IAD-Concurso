@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { pasoDisponible } from "@/model/calculos";
+import { useResultado } from "@/model/store";
 import estilos from "./layout.module.css";
 import { PASOS, type Paso } from "./pasos";
 
@@ -22,12 +24,14 @@ function Enlace({ paso, texto }: { paso?: Paso; texto: string }) {
 
 export function Footer() {
   const ruta = usePathname();
+  const resultado = useResultado();
   const indice = PASOS.findIndex((paso) => paso.ruta === ruta);
+  const siguiente = PASOS[indice + 1];
 
   return (
     <footer className={estilos.pie}>
       <Enlace paso={PASOS[indice - 1]} texto="← Anterior" />
-      <Enlace paso={PASOS[indice + 1]} texto="Siguiente →" />
+      <Enlace paso={siguiente && pasoDisponible(resultado, siguiente.numero) ? siguiente : undefined} texto="Siguiente →" />
     </footer>
   );
 }

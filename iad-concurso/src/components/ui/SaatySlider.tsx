@@ -5,7 +5,13 @@ import ui from "./ui.module.css";
 
 const POSICIONES = Array.from({ length: 17 }, (_, k) => 8 - k);
 
-export function SaatySlider({ id, izquierda, derecha, valor, onCambio }: {
+export function SaatySlider({
+  id,
+  izquierda,
+  derecha,
+  valor,
+  onCambio,
+}: {
   id: string;
   izquierda: string;
   derecha: string;
@@ -18,7 +24,7 @@ export function SaatySlider({ id, izquierda, derecha, valor, onCambio }: {
 
   return (
     <div style={{ marginBottom: 16 }}>
-      <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) minmax(120px,2fr) minmax(0,1fr) auto", alignItems: "center", gap: 8 }}>
+      <div className={ui.saaty}>
         <strong style={{ textAlign: "right" }}>{izquierda}</strong>
         <input
           id={id}

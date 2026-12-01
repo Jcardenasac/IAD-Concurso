@@ -112,7 +112,7 @@ Scripts de `package.json`: `dev` (`next dev`), `build` (`next build`), `start` (
 - [ ] Tabla comparativa de rankings AHP vs L1, L2 y L∞.
 
 ### Bonificación (solo si sobra tiempo, Sprint 3)
-- [ ] AHP grupal: varios decisores, juicios combinados por media geométrica celda a celda.
+- [x] AHP grupal: varios decisores, juicios combinados por media geométrica celda a celda (paso 3).
 
 ---
 
@@ -497,7 +497,7 @@ Reglas:
 | 0 · Base | 26–27 nov | **Hecho (26 nov), publicado en https://iad-concurso-nu.vercel.app desde la cuenta del creador del repositorio.** Proyecto Next.js (`create-next-app`, sin Tailwind, con `src/`), Vitest configurado, estructura, LICENSE, tokens, fuentes, layout de `/paso` con Stepper y 8 páginas vacías, store con rehidratación, `saaty`, `weights`, `consistency`, `hierarchy` + pruebas del Caso A (pesos) y Caso B. Publicación en Vercel. | Pruebas en verde y enlace de Vercel funcionando |
 | 1 · Flujo AHP | 28 nov – 1 dic | **Hecho en código el 30 nov.** `normalize`, `ahp`, `dominance` + pruebas. Pantallas 1 a 5 con el ejemplo de la Clase 13 precargado. Guardar/abrir `.ahp.json`. | Se reproduce el orden A5, A4, A3, A6, A2, A1 desde la interfaz (entrega E2) |
 | 2 · Completar | 2–5 dic | **Hecho en código el 30 nov.** `compromise`, `sensitivity`, `random`, `montecarlo`, `validate` + pruebas. Pantallas 6 a 8. Importar CSV/Excel. Exportar CSV/Excel/PNG/reporte. Ejemplo de 10 × 8. Tooltips en todo. | Checklist de la sección 3 completo |
-| 3 · Cierre | 6–8 dic | README final, pulido de accesibilidad y responsive, bonificación AHP grupal si hay tiempo, prueba con 2 personas externas usando solo el manual. | Entrega E3 lista |
+| 3 · Cierre | 6–8 dic | **Hecho en código el 30 nov** (falta la prueba con personas externas, que hace el equipo). README final, pulido de accesibilidad y responsive, bonificación AHP grupal si hay tiempo, prueba con 2 personas externas usando solo el manual. | Entrega E3 lista |
 
 Fuera del código (lo hace el equipo): manual de uso en PDF con capturas y glosario, video de 5 a 8 min, ensayo de la sustentación.
 

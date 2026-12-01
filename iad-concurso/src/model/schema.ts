@@ -20,6 +20,13 @@ export interface GradoCualitativo {
   valor: number;
 }
 
+export interface Decisor {
+  nombre: string;
+  alternativas: string[];
+  juicios: Juicios;
+  juiciosAlternativas: Record<string, Matriz>;
+}
+
 export interface Modelo {
   version: 1;
   nombre: string;
@@ -39,7 +46,7 @@ export interface Modelo {
     p: number;
     montecarlo: { corridas: number; semilla: number };
   };
-  decisores: unknown[];
+  decisores: Decisor[];
 }
 
 export function modeloVacio(): Modelo {

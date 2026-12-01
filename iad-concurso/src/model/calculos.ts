@@ -1,13 +1,14 @@
 import { calificacionAHP, ordenPorPuesto, ranking } from "@/engine/ahp";
 import { compromiso, type Compromiso } from "@/engine/compromise";
 import { dominadas, type Dominancia } from "@/engine/dominance";
+import { agregarJuicios, alinear } from "@/engine/group";
 import { grupos, hojas, juicioPara, pesosGlobales, pesosLocales, type Juicios, type PesosLocales } from "@/engine/hierarchy";
 import { leerNumero, minMax, normalizarAHP, transponer } from "@/engine/normalize";
 import type { Matriz } from "@/engine/saaty";
 import { reajustar } from "@/engine/sensitivity";
 import { validarCompromiso, validarDatos, validarJerarquia, type Aviso } from "@/engine/validate";
 import { calcularPesos } from "@/engine/weights";
-import type { Modelo } from "./schema";
+import type { Decisor, Modelo } from "./schema";
 
 export interface Calculo {
   X: number[][] | null;
@@ -133,4 +134,46 @@ export function sensibilidad(m: Modelo, c: Calculo, padreId: string, hijoId: str
     const w = m.criterios.map((cr) => globales[hojaDe[cr.id]]);
     return calificacionAHP(c.P, w).C;
   };
+}
+
+export function decisorDe(m: Modelo, nombre: string): Decisor {
+  return {
+    nombre,
+    alternativas: m.alternativas.map((a) => a.id),
+    juicios: juiciosCompletos(m),
+    juiciosAlternativas:
+      m.evaluacionAlternativas === "pareada" ? Object.fromEntries(hojas(m.jerarquia).map((h) => [h.id, matrizAlternativas(m, h.id)])) : {},
+  };
+}
+
+export function nodosDeJuicio(m: Modelo): { id: string; ids: string[]; alternativas: boolean }[] {
+  const alts = m.alternativas.map((a) => a.id);
+  return [
+    ...grupos(m.jerarquia)
+      .filter((nodo) => (nodo.hijos?.length ?? 0) >= 2)
+      .map((nodo) => ({ id: nodo.id, ids: nodo.hijos!.map((h) => h.id), alternativas: false })),
+    ...(m.evaluacionAlternativas === "pareada" ? hojas(m.jerarquia).map((h) => ({ id: h.id, ids: alts, alternativas: true })) : []),
+  ];
+}
+
+const matrizDe = (d: Decisor, nodo: { id: string; ids: string[]; alternativas: boolean }) =>
+  nodo.alternativas
+    ? alinear(d.juiciosAlternativas[nodo.id] && { orden: d.alternativas, valores: d.juiciosAlternativas[nodo.id] }, nodo.ids)
+    : alinear(d.juicios[nodo.id], nodo.ids);
+
+export function cobertura(m: Modelo, d: Decisor): number {
+  return nodosDeJuicio(m).filter((nodo) => matrizDe(d, nodo)).length;
+}
+
+export function combinarDecisores(m: Modelo): Pick<Modelo, "juicios" | "juiciosAlternativas"> {
+  const juicios = { ...m.juicios };
+  const juiciosAlternativas = { ...m.juiciosAlternativas };
+  nodosDeJuicio(m).forEach((nodo) => {
+    const matrices = m.decisores.map((d) => matrizDe(d, nodo)).filter((A): A is Matriz => A !== null);
+    if (matrices.length === 0) return;
+    const valores = agregarJuicios(matrices);
+    if (nodo.alternativas) juiciosAlternativas[nodo.id] = valores;
+    else juicios[nodo.id] = { orden: nodo.ids, valores };
+  });
+  return { juicios, juiciosAlternativas };
 }

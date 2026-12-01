@@ -212,7 +212,7 @@
   bottom: calc(100% + 4px);
   left: 50%;
   width: max-content;
-  max-width: 280px;
+  max-width: min(280px, calc(100vw - 32px));
   padding: 8px 12px;
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -223,15 +223,12 @@
   text-align: left;
   white-space: normal;
   transform: translateX(-50%);
-  visibility: hidden;
-  opacity: 0;
-  transition: opacity 150ms;
+  display: none;
 }
 
 .info:hover > [role="tooltip"],
 .info > button:focus-visible + [role="tooltip"] {
-  visibility: visible;
-  opacity: 1;
+  display: block;
 }
 
 .grafico {
@@ -240,4 +237,22 @@
 
 .grafico > button {
   justify-self: end;
+}
+
+.saaty {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(120px, 2fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 600px) {
+  .saaty {
+    grid-template-columns: minmax(0, 1fr) minmax(100px, 2fr) minmax(0, 1fr);
+  }
+
+  .saaty > select {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState, type ChangeEvent } from "react";
 import { Aviso } from "@/components/ui/Aviso";
 import { descargar } from "@/components/ui/descargar";
@@ -37,7 +38,11 @@ export function Header() {
 
   return (
     <header className={estilos.encabezado}>
-      <p className={estilos.marca}>[Nombre]</p>
+      <p className={estilos.marca}>
+        <Link href="/" className={estilos.marcaEnlace}>
+          [Nombre]
+        </Link>
+      </p>
       <input
         className={estilos.nombreModelo}
         aria-label="Nombre del modelo"

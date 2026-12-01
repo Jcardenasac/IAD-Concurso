@@ -192,3 +192,86 @@
   height: 18px;
   background: var(--text);
 }
+
+.guia {
+  margin: 0;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.guiaVacia {
+  color: var(--muted);
+}
+
+.guiaCabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.guiaCabeza h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.guiaPasos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guiaPasos a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.guiaPasos a:hover {
+  border-color: var(--accent);
+}
+
+.guiaPasos a[aria-current="step"] {
+  border-color: var(--warning);
+  color: var(--warning);
+  font-weight: 700;
+}
+
+.guiaPasos a.guiaHecho {
+  color: var(--ok);
+}
+
+.guiaCambiar {
+  margin-left: auto;
+  font-size: 0.875rem;
+}
+
+.guiaTexto {
+  max-width: 900px;
+  margin: 8px 0 0;
+}
+
+.guiaFin {
+  color: var(--ok);
+}
+
+@media (max-width: 800px) {
+  .guia {
+    padding-inline: 16px;
+  }
+}
+
+.marcaEnlace {
+  color: inherit;
+  text-decoration: none;
+}

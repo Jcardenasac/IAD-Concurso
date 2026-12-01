@@ -6,9 +6,6 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   partialPrefetching: true,
-  async redirects() {
-    return [{ source: "/", destination: "/paso/1", permanent: false }];
-  },
 };
 
 export default nextConfig;

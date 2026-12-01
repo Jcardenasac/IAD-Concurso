@@ -10,6 +10,8 @@ interface EstadoModelo {
   setModelo: (modelo: Modelo) => void;
   cambiar: (parcial: Partial<Modelo>) => void;
   renombrar: (nombre: string) => void;
+  ruta: string | null;
+  setRuta: (ruta: string | null) => void;
 }
 
 export const useModelo = create<EstadoModelo>()(
@@ -19,11 +21,13 @@ export const useModelo = create<EstadoModelo>()(
       setModelo: (modelo) => set({ modelo }),
       cambiar: (parcial) => set((estado) => ({ modelo: { ...estado.modelo, ...parcial } })),
       renombrar: (nombre) => set((estado) => ({ modelo: { ...estado.modelo, nombre } })),
+      ruta: null,
+      setRuta: (ruta) => set({ ruta }),
     }),
     {
       name: "iad-modelo-v1",
       skipHydration: true,
-      partialize: (estado) => ({ modelo: estado.modelo }),
+      partialize: (estado) => ({ modelo: estado.modelo, ruta: estado.ruta }),
     },
   ),
 );

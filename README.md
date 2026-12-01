@@ -24,7 +24,9 @@ No hay que instalar nada ni escribir código: todo se hace desde el navegador y 
 
 ## Qué hace
 
-La herramienta guía el análisis en 8 pasos. Un paso se habilita cuando los anteriores no tienen errores.
+Al entrar, la página de inicio pregunta qué se quiere trabajar: ranking con AHP, programación de compromiso, sensibilidad y Montecarlo, AHP grupal o el análisis completo. Cada opción abre una ventana que explica el tema, cuándo usarlo y cómo, y permite empezar con un ejemplo, con el modelo propio o en blanco. Desde ahí, arriba de cada pantalla aparece una guía con los pasos de ese tema y lo que toca hacer en el paso actual.
+
+La herramienta organiza el análisis en 8 pasos. Un paso se habilita cuando los anteriores no tienen errores.
 
 | Paso | Qué se hace |
 |---|---|

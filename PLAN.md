@@ -66,7 +66,7 @@ Scripts de `package.json`: `dev` (`next dev`), `build` (`next build`), `start` (
 - El reporte PDF se genera desde la ruta `/reporte` (vista HTML imprimible) con `window.print()` y CSS `@media print`.
 - No usar `next/image` para gráficos: ECharts dibuja en canvas o SVG.
 - **Vitest y el alias `@/`:** Vitest no lee los `paths` de `tsconfig.json`, así que `vitest.config.mts` declara `resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } }`. Sin esto, las pruebas que importan `@/engine/...` no encuentran los módulos.
-- `/` redirige a `/paso/1` con `redirects()` en `next.config.ts` (307 desde el servidor, sin `page.tsx` en la raíz).
+- `/` es la página de inicio (`src/app/page.tsx`): el usuario elige qué trabajar, una ventana (`<dialog>`) le explica el tema y cómo usarlo, y en los pasos aparece una guía arriba (`Guia.tsx`) con su recorrido. Las guías están en `src/components/inicio/rutas.ts`.
 - `next.config.ts` tiene activos `cacheComponents` y `partialPrefetching`. Las rutas `/paso/1…8` son estáticas, así que `usePathname()` no necesita `Suspense`. Si se agrega una ruta dinámica (`[id]`), hay que envolver en `Suspense` los componentes que lean la URL.
 - `AGENTS.md` lo escribe `next dev`: antes de usar una API de Next.js, leer su guía en `node_modules/next/dist/docs/`, porque la versión 16 cambió varias convenciones.
 

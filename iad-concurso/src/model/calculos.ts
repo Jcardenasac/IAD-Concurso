@@ -3,7 +3,7 @@ import { compromiso, type Compromiso } from "@/engine/compromise";
 import { dominadas, type Dominancia } from "@/engine/dominance";
 import { agregarJuicios, alinear } from "@/engine/group";
 import { grupos, hojas, juicioPara, pesosGlobales, pesosLocales, type Juicios, type PesosLocales } from "@/engine/hierarchy";
-import { leerNumero, minMax, normalizarAHP, transponer } from "@/engine/normalize";
+import { minMax, normalizarAHP, transponer, convertirCualitativos as convertirCualitativosEngine } from "@/engine/normalize";
 import type { Matriz } from "@/engine/saaty";
 import { reajustar } from "@/engine/sensitivity";
 import { validarCompromiso, validarDatos, validarJerarquia, type Aviso } from "@/engine/validate";
@@ -36,13 +36,9 @@ export interface Resultado {
 }
 
 export function convertirCualitativos(m: Modelo): number[][] {
-  return m.alternativas.map((a) =>
-    m.criterios.map((c) => {
-      const valor = m.matriz[a.id]?.[c.id];
-      if (c.tipo === "cuantitativo") return leerNumero(valor);
-      return m.escalaCualitativa.find((g) => g.etiqueta === valor)?.valor ?? NaN;
-    }),
-  );
+  const filas = m.alternativas.map((a) => m.criterios.map((c) => m.matriz[a.id]?.[c.id]));
+  const tipos = m.criterios.map((c) => c.tipo);
+  return convertirCualitativosEngine(filas, tipos, m.escalaCualitativa);
 }
 
 export function matrizAlternativas(m: Modelo, hojaId: string): Matriz {

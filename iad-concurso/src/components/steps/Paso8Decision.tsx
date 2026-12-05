@@ -12,7 +12,7 @@ import { descargar } from "@/components/ui/descargar";
 import { formato } from "@/components/ui/formato";
 import ui from "@/components/ui/ui.module.css";
 import type { ResultadoMontecarlo } from "@/engine/montecarlo";
-import { enumerar, estabilidad, ganadores, tablas, validarClase13, type Estabilidad } from "@/model/informe";
+import { enumerar, estabilidad, ganadores, parametrosMontecarlo, tablas, validarClase13, type Estabilidad } from "@/model/informe";
 import { guardarModelo } from "@/model/io-json";
 import { aCSV, aExcel } from "@/model/io-tabla";
 import { useModelo, useResultado } from "@/model/store";
@@ -39,9 +39,7 @@ function useMcWorker(calculo: Calculo | null, corridas: number, semilla: number)
         workerRef.current = null;
       }
     };
-    const c = Math.min(Math.max(Math.round(corridas) || 100, 100), 100000);
-    const s = Math.round(semilla) || 0;
-    worker.postMessage({ P: calculo.P, corridas: c, semilla: s });
+    worker.postMessage({ P: calculo.P, corridas, semilla });
     return () => {
       cancelado = true;
       worker.terminate();
@@ -58,7 +56,8 @@ export function Paso8Decision() {
   const modelo = useModelo((estado) => estado.modelo);
   const { calculo } = useResultado();
   const [error, setError] = useState("");
-  const { resultado: mc, avance } = useMcWorker(calculo, modelo.config.montecarlo.corridas, modelo.config.montecarlo.semilla);
+  const parametros = parametrosMontecarlo(modelo);
+  const { resultado: mc, avance } = useMcWorker(calculo, parametros.corridas, parametros.semilla);
 
   const datos = useMemo(() => {
     if (!calculo || !mc) return null;
@@ -120,8 +119,8 @@ export function Paso8Decision() {
                     {comp.conjunto.includes(j) ? " está en el conjunto compromiso." : " no está en el conjunto compromiso."}
                   </>
                 )}{" "}
-                Queda primera en el {formato(mc.porcentajePrimero[j], 1)} % de {modelo.config.montecarlo.corridas} corridas de Montecarlo
-                (semilla {modelo.config.montecarlo.semilla}).
+                Queda primera en el {formato(mc.porcentajePrimero[j], 1)} % de {parametros.corridas} corridas de Montecarlo (semilla{" "}
+                {parametros.semilla}).
               </li>
             ))}
             {fragil ? (
@@ -134,6 +133,12 @@ export function Paso8Decision() {
             )}
           </ul>
         </div>
+        {parametros.ajustados && (
+          <Aviso tipo="alerta">
+            Las corridas o la semilla de Montecarlo del paso 7 no son válidas, así que se usaron {parametros.corridas} corridas y la semilla{" "}
+            {parametros.semilla}. <Link href="/paso/7">Corrígelas en el paso 7</Link>.
+          </Aviso>
+        )}
         {empate && (
           <Aviso tipo="alerta">
             Hay un empate en AHP entre {lista(elegidas)}: con estos datos y pesos el método no las distingue. Revisa los juicios o usa los

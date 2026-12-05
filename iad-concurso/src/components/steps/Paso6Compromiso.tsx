@@ -11,6 +11,7 @@ import { Formula } from "@/components/ui/Formula";
 import { formato } from "@/components/ui/formato";
 import { Info } from "@/components/ui/Info";
 import ui from "@/components/ui/ui.module.css";
+import { etiquetaP } from "@/model/informe";
 import type { Modelo } from "@/model/schema";
 import { useModelo, useResultado } from "@/model/store";
 
@@ -171,7 +172,7 @@ export function Paso6Compromiso() {
                       <br />
                       <span className={ui.secundario}>mayor es mejor</span>
                     </th>
-                    {[...METRICAS, ["Lp", `L${formato(config.p, Number.isInteger(config.p) ? 0 : 1)}`] as const].map(([k, t]) => (
+                    {[...METRICAS, ["Lp", etiquetaP(config.p)] as const].map(([k, t]) => (
                       <th key={k} scope="col">
                         {t}
                         <br />

@@ -52,7 +52,7 @@ export function Header() {
     <header className={estilos.encabezado}>
       <motion.p className={estilos.marca} variants={aparecer}>
         <Link href="/" className={estilos.marcaEnlace}>
-          [Nombre]
+          ParetoX
         </Link>
       </motion.p>
       <input

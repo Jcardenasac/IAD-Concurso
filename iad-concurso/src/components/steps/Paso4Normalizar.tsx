@@ -26,7 +26,11 @@ export function Paso4Normalizar() {
     () => ({
       tooltip: { trigger: "axis" as const, valueFormatter: (v: unknown) => formato(Number(v)) },
       grid: { left: 48, right: 72, top: 24, bottom: 48 },
-      xAxis: { type: "category" as const, data: criterios.map((c) => c.nombre), axisLabel: { interval: 0 } },
+      xAxis: {
+        type: "category" as const,
+        data: criterios.map((c) => c.nombre),
+        axisLabel: { interval: 0, width: Math.max(60, Math.round(640 / Math.max(criterios.length, 1))), overflow: "break" as const },
+      },
       yAxis: { type: "value" as const, min: 0, max: 1, name: "Z′" },
       series: alternativas.map(({ nombre }, j) => ({
         name: nombre,
@@ -67,8 +71,12 @@ export function Paso4Normalizar() {
                 {modelo.criterios.map((c) => (
                   <th key={c.id} scope="col">
                     {c.nombre}
-                    <br />
-                    <span className={ui.secundario}>{c.tipo === "cualitativo" || c.sentido === "max" ? "Máx" : "Mín"}</span>
+                    {calculo.X !== null && (
+                      <>
+                        <br />
+                        <span className={ui.secundario}>{c.tipo === "cualitativo" || c.sentido === "max" ? "Máx" : "Mín"}</span>
+                      </>
+                    )}
                   </th>
                 ))}
               </tr>

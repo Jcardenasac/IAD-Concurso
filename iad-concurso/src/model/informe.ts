@@ -1,5 +1,6 @@
+import { ranking } from "@/engine/ahp";
 import { montecarlo, type ResultadoMontecarlo } from "@/engine/montecarlo";
-import { ganador, puntosDeCambio, type PuntoDeCambio } from "@/engine/sensitivity";
+import { puntosDeCambio, type PuntoDeCambio } from "@/engine/sensitivity";
 import { calcular, nodosConHermanos, sensibilidad, type Calculo } from "./calculos";
 import { EJEMPLOS } from "./ejemplos";
 import type { Modelo } from "./schema";
@@ -32,9 +33,22 @@ export function estabilidad(m: Modelo, c: Calculo): Estabilidad[] {
   );
 }
 
-export function montecarloDelModelo(m: Modelo, c: Calculo): ResultadoMontecarlo {
+export function parametrosMontecarlo(m: Modelo) {
   const { corridas, semilla } = m.config.montecarlo;
-  return montecarlo(c.P, Math.min(Math.max(Math.round(corridas) || 100, 100), 100000), Math.round(semilla) || 0);
+  const usadas = Math.min(Math.max(Math.round(corridas) || 100, 100), 100000);
+  const semillaUsada = Math.round(semilla) || 0;
+  return { corridas: usadas, semilla: semillaUsada, ajustados: usadas !== corridas || semillaUsada !== semilla };
+}
+
+export function montecarloDelModelo(m: Modelo, c: Calculo): ResultadoMontecarlo {
+  const { corridas, semilla } = parametrosMontecarlo(m);
+  return montecarlo(c.P, corridas, semilla);
+}
+
+const formatoP = new Intl.NumberFormat("es-CO", { maximumFractionDigits: 3, useGrouping: false });
+
+export function etiquetaP(p: number): string {
+  return `L${Number.isFinite(p) ? formatoP.format(p) : "p"}`;
 }
 
 type Tabla = (string | number)[][];
@@ -62,7 +76,7 @@ export function tablas(m: Modelo, c: Calculo, mc: ResultadoMontecarlo, est: Esta
     AHP: [["Alternativa", ...crits.map((n) => `Aporte ${n}`), "C_AHP", "Puesto"], ...c.orden.map((j) => [alts[j], ...c.aportes[j], c.C[j], c.puestos[j]])],
     Compromiso: comp
       ? [
-          ["Alternativa", "C_AHP", "Puesto AHP", "L1", "Puesto L1", "L2", "Puesto L2", "L∞", "Puesto L∞", `L${m.config.p}`, `Puesto L${m.config.p}`],
+          ["Alternativa", "C_AHP", "Puesto AHP", "L1", "Puesto L1", "L2", "Puesto L2", "L∞", "Puesto L∞", etiquetaP(m.config.p), `Puesto ${etiquetaP(m.config.p)}`],
           ...alts.map((n, j) => [n, c.C[j], c.puestos[j], comp.L1[j], comp.puestos.L1[j], comp.L2[j], comp.puestos.L2[j], comp.Linf[j], comp.puestos.Linf[j], comp.Lp[j], comp.puestos.Lp[j]]),
           [],
           ["Conjunto compromiso", comp.conjunto.map((j) => alts[j]).join(", ")],
@@ -76,7 +90,7 @@ export function tablas(m: Modelo, c: Calculo, mc: ResultadoMontecarlo, est: Esta
       ["Alternativa", "% en primer lugar", "Puesto promedio"],
       ...alts.map((n, j) => [n, mc.porcentajePrimero[j], mc.promedioPuesto[j]]),
       [],
-      ["Corridas", m.config.montecarlo.corridas, "Semilla", m.config.montecarlo.semilla],
+      ["Corridas", parametrosMontecarlo(m).corridas, "Semilla", parametrosMontecarlo(m).semilla],
     ],
   };
 }
@@ -124,13 +138,19 @@ export function validarClase13(): Comprobacion[] {
   ];
 }
 
+export const primeros = (puestos: number[]) => puestos.flatMap((p, j) => (p === 1 ? [j] : []));
+
 export function ganadores(c: Calculo, mc: ResultadoMontecarlo) {
   const comp = c.compromiso;
   return {
-    ahp: c.orden[0],
-    L1: comp ? ganador(comp.L1.map((x) => -x)) : null,
-    L2: comp ? ganador(comp.L2.map((x) => -x)) : null,
-    Linf: comp ? ganador(comp.Linf.map((x) => -x)) : null,
-    montecarlo: ganador(mc.porcentajePrimero),
+    ahp: primeros(c.puestos),
+    L1: comp ? primeros(comp.puestos.L1) : [],
+    L2: comp ? primeros(comp.puestos.L2) : [],
+    Linf: comp ? primeros(comp.puestos.Linf) : [],
+    montecarlo: primeros(ranking(mc.porcentajePrimero, true)),
   };
+}
+
+export function enumerar(nombres: string[]): string {
+  return nombres.length <= 1 ? (nombres[0] ?? "") : `${nombres.slice(0, -1).join(", ")} y ${nombres[nombres.length - 1]}`;
 }

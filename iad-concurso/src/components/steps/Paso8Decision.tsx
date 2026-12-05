@@ -12,7 +12,7 @@ import { descargar } from "@/components/ui/descargar";
 import { formato } from "@/components/ui/formato";
 import ui from "@/components/ui/ui.module.css";
 import type { ResultadoMontecarlo } from "@/engine/montecarlo";
-import { estabilidad, ganadores, tablas, validarClase13, type Estabilidad } from "@/model/informe";
+import { enumerar, estabilidad, ganadores, parametrosMontecarlo, tablas, validarClase13, type Estabilidad } from "@/model/informe";
 import { guardarModelo } from "@/model/io-json";
 import { aCSV, aExcel } from "@/model/io-tabla";
 import { useModelo, useResultado } from "@/model/store";
@@ -39,9 +39,7 @@ function useMcWorker(calculo: Calculo | null, corridas: number, semilla: number)
         workerRef.current = null;
       }
     };
-    const c = Math.min(Math.max(Math.round(corridas) || 100, 100), 100000);
-    const s = Math.round(semilla) || 0;
-    worker.postMessage({ P: calculo.P, corridas: c, semilla: s });
+    worker.postMessage({ P: calculo.P, corridas, semilla });
     return () => {
       cancelado = true;
       worker.terminate();
@@ -58,7 +56,8 @@ export function Paso8Decision() {
   const modelo = useModelo((estado) => estado.modelo);
   const { calculo } = useResultado();
   const [error, setError] = useState("");
-  const { resultado: mc, avance } = useMcWorker(calculo, modelo.config.montecarlo.corridas, modelo.config.montecarlo.semilla);
+  const parametros = parametrosMontecarlo(modelo);
+  const { resultado: mc, avance } = useMcWorker(calculo, parametros.corridas, parametros.semilla);
 
   const datos = useMemo(() => {
     if (!calculo || !mc) return null;
@@ -84,8 +83,10 @@ export function Paso8Decision() {
   const nombres = modelo.alternativas.map((a) => a.nombre);
   const comp = calculo.compromiso;
   const base = modelo.nombre.trim() || "modelo";
-  const elegida = g.ahp;
-  const distintos = [...new Set([g.ahp, g.L1, g.L2, g.Linf, g.montecarlo].filter((x): x is number => x !== null))];
+  const elegidas = g.ahp;
+  const empate = elegidas.length > 1;
+  const otras = [...new Set([...g.L1, ...g.L2, ...g.Linf, ...g.montecarlo])].filter((j) => !elegidas.includes(j));
+  const lista = (indices: number[]) => enumerar(indices.map((j) => nombres[j]));
   const fragil = est
     .filter((e: Estabilidad) => e.cambios.length > 0)
     .sort((a: Estabilidad, b: Estabilidad) => Math.min(a.actual - a.desde, a.hasta - a.actual) - Math.min(b.actual - b.desde, b.hasta - b.actual))[0];
@@ -104,22 +105,24 @@ export function Paso8Decision() {
       <motion.main className={estilos.tarjeta} variants={revelar}>
         <h1>Paso 8 · Decisión</h1>
         <div className={ui.cifra}>
-          <span>Alternativa recomendada</span>
-          <strong style={{ fontSize: "2.5rem" }}>{nombres[elegida]}</strong>
+          <span>{empate ? "Empate en el primer puesto de AHP" : "Alternativa recomendada"}</span>
+          <strong style={{ fontSize: "2.5rem" }}>{lista(elegidas)}</strong>
           <ul>
-            <li>
-              Puesto {calculo.puestos[elegida]} en AHP, con C = {formato(calculo.C[elegida], 4)}.
-            </li>
-            {comp && (
-              <li>
-                Puesto {comp.puestos.L1[elegida]} en L₁, {comp.puestos.L2[elegida]} en L₂ y {comp.puestos.Linf[elegida]} en L∞.
-                {comp.conjunto.includes(elegida) ? " Está en el conjunto compromiso." : " No está en el conjunto compromiso."}
+            {elegidas.map((j) => (
+              <li key={j}>
+                {empate && <strong>{nombres[j]}: </strong>}
+                Puesto {calculo.puestos[j]} en AHP, con C = {formato(calculo.C[j], 4)}.
+                {comp && (
+                  <>
+                    {" "}
+                    Puesto {comp.puestos.L1[j]} en L₁, {comp.puestos.L2[j]} en L₂ y {comp.puestos.Linf[j]} en L∞;
+                    {comp.conjunto.includes(j) ? " está en el conjunto compromiso." : " no está en el conjunto compromiso."}
+                  </>
+                )}{" "}
+                Queda primera en el {formato(mc.porcentajePrimero[j], 1)} % de {parametros.corridas} corridas de Montecarlo (semilla{" "}
+                {parametros.semilla}).
               </li>
-            )}
-            <li>
-              Queda primera en el {formato(mc.porcentajePrimero[elegida], 1)} % de {modelo.config.montecarlo.corridas} corridas de
-              Montecarlo (semilla {modelo.config.montecarlo.semilla}).
-            </li>
+            ))}
             {fragil ? (
               <li>
                 El ganador se mantiene mientras el peso de {fragil.hijo} (en {fragil.padre}) esté entre {formato(fragil.desde)} y{" "}
@@ -130,18 +133,37 @@ export function Paso8Decision() {
             )}
           </ul>
         </div>
-        {distintos.length > 1 ? (
+        {parametros.ajustados && (
           <Aviso tipo="alerta">
-            Los métodos no coinciden: también quedan primeras {distintos.filter((j) => j !== elegida).map((j) => nombres[j]).join(", ")}.
-            Revisa la sensibilidad antes de decidir.
+            Las corridas o la semilla de Montecarlo del paso 7 no son válidas, así que se usaron {parametros.corridas} corridas y la semilla{" "}
+            {parametros.semilla}. <Link href="/paso/7">Corrígelas en el paso 7</Link>.
+          </Aviso>
+        )}
+        {empate && (
+          <Aviso tipo="alerta">
+            Hay un empate en AHP entre {lista(elegidas)}: con estos datos y pesos el método no las distingue. Revisa los juicios o usa los
+            otros métodos para desempatar.
+          </Aviso>
+        )}
+        {otras.length > 0 ? (
+          <Aviso tipo="alerta">
+            Los métodos no coinciden: también quedan primeras {lista(otras)} en L₁, L₂, L∞ o Montecarlo. Revisa la sensibilidad antes de
+            decidir.
           </Aviso>
         ) : (
-          <Aviso tipo="ok">AHP, L₁, L₂, L∞ y Montecarlo coinciden en {nombres[elegida]}.</Aviso>
+          !empate && <Aviso tipo="ok">AHP, L₁, L₂, L∞ y Montecarlo coinciden en {lista(elegidas)}.</Aviso>
         )}
 
         <h2>Exportar</h2>
         <div className={ui.barra}>
-          <button type="button" className={ui.boton} onClick={() => descargar(`${base}.ahp.json`, new Blob([guardarModelo(modelo)], { type: "application/json" }))}>
+          <button
+            type="button"
+            className={ui.boton}
+            onClick={() => {
+              descargar(`${base}.ahp.json`, new Blob([guardarModelo(modelo)], { type: "application/json" }));
+              useModelo.getState().marcarGuardado();
+            }}
+          >
             Modelo .ahp.json
           </button>
           <button type="button" className={`${ui.boton} ${ui.principal}`} onClick={excel}>
@@ -158,7 +180,12 @@ export function Paso8Decision() {
               key={nombre}
               type="button"
               className={`${ui.boton} ${ui.compacto}`}
-              onClick={() => descargar(`${base} - ${nombre}.csv`, new Blob([aCSV(filas)], { type: "text/csv;charset=utf-8" }))}
+              onClick={() =>
+                descargar(
+                  `${base} - ${nombre}.csv`,
+                  new Blob([aCSV(filas, nombre === "Datos" ? {} : { decimales: 6 })], { type: "text/csv;charset=utf-8" }),
+                )
+              }
             >
               {nombre}
             </button>

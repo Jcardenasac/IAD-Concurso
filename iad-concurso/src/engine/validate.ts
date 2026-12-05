@@ -1,10 +1,17 @@
 import type { Modelo } from "@/model/schema";
-import { esHoja, hojas, recorrer, type NodoJerarquia } from "./hierarchy";
-import { leerNumero } from "./normalize";
+import type { Normalizacion } from "./compromise";
+import { esHoja, grupos, hojas, recorrer, type NodoJerarquia } from "./hierarchy";
+import { esAmbiguo, leerNumero } from "./normalize";
 
 export interface Aviso {
   campo: string;
   mensaje: string;
+}
+
+export function mensajeAmbiguo(texto: string): string {
+  const limpio = texto.trim();
+  const decimal = String(Number(limpio)).replace(".", ",");
+  return `"${limpio}" es ambiguo. Escribe ${limpio.replace(".", "")} o ${decimal}, según el valor que quieras.`;
 }
 
 function repetidos(nombres: string[]): Set<string> {
@@ -36,7 +43,8 @@ export function validarDatos(m: Pick<Modelo, "alternativas" | "criterios" | "mat
     if (!g.etiqueta.trim()) avisos.push({ campo: `escala:${k}`, mensaje: "La etiqueta está vacía." });
     else if (etiquetasRepetidas.has(g.etiqueta.trim().toLowerCase()))
       avisos.push({ campo: `escala:${k}`, mensaje: `La etiqueta "${g.etiqueta}" está repetida.` });
-    if (!(g.valor >= 0 && g.valor <= 1)) avisos.push({ campo: `escala:${k}`, mensaje: "El valor debe estar entre 0 y 1." });
+    if (!(Number.isFinite(g.valor) && g.valor >= 0 && g.valor <= 1))
+      avisos.push({ campo: `escala:${k}`, mensaje: `El valor de "${g.etiqueta}" debe ser un número entre 0 y 1.` });
   });
 
   if (m.evaluacionAlternativas === "pareada") return avisos;
@@ -46,6 +54,8 @@ export function validarDatos(m: Pick<Modelo, "alternativas" | "criterios" | "mat
       const campo = `celda:${a.id}:${c.id}`;
       const vacia = valor === undefined || String(valor).trim() === "";
       if (vacia) avisos.push({ campo, mensaje: `Falta el valor de ${a.nombre} en ${c.nombre}.` });
+      else if (c.tipo === "cuantitativo" && esAmbiguo(valor))
+        avisos.push({ campo, mensaje: `${a.nombre} en ${c.nombre}: ${mensajeAmbiguo(String(valor))}` });
       else if (c.tipo === "cuantitativo" && !Number.isFinite(leerNumero(valor)))
         avisos.push({ campo, mensaje: `${a.nombre} en ${c.nombre}: "${valor}" no es un número.` });
       else if (c.tipo === "cualitativo" && !etiquetas.includes(String(valor)))
@@ -65,6 +75,14 @@ export function validarJerarquia(jerarquia: NodoJerarquia, criterios: Modelo["cr
     if (esHoja(nodo) && !criterios.some((c) => c.id === nodo.criterio))
       avisos.push({ campo: `nodo:${nodo.id}`, mensaje: "Elige la columna de la matriz que mide esta hoja." });
   });
+  const nombresGrupo = grupos(jerarquia).map((g) => g.nombre ?? "");
+  const gruposRepetidos = repetidos(nombresGrupo);
+  grupos(jerarquia).forEach((g) => {
+    const nombre = (g.nombre ?? "").trim();
+    if (!nombre) avisos.push({ campo: `nodo:${g.id}`, mensaje: g === jerarquia ? "La meta no tiene nombre." : "El criterio no tiene nombre." });
+    else if (gruposRepetidos.has(nombre.toLowerCase()))
+      avisos.push({ campo: `nodo:${g.id}`, mensaje: `Hay más de un nodo llamado "${nombre}": cambia el nombre para distinguirlos en los pasos 3 y 7.` });
+  });
   const usos = hojas(jerarquia).map((h) => h.criterio);
   criterios.forEach((c) => {
     const veces = usos.filter((id) => id === c.id).length;
@@ -79,14 +97,25 @@ export function validarCompromiso(m: Pick<Modelo, "criterios" | "config">): Avis
   if (!(m.config.p >= 1)) avisos.push({ campo: "p", mensaje: "p debe ser un número mayor o igual que 1." });
   if (m.config.pesosCompromiso === "directos") {
     const pesos = m.criterios.map((c) => m.config.pesosDirectos[c.id]);
+    const valido = (x: number) => Number.isFinite(x) && x >= 0;
     m.criterios.forEach((c, i) => {
-      if (!(pesos[i] >= 0)) avisos.push({ campo: `peso:${c.id}`, mensaje: `El peso de ${c.nombre} debe ser un número ≥ 0.` });
+      if (!valido(pesos[i])) avisos.push({ campo: `peso:${c.id}`, mensaje: `El peso de ${c.nombre} debe ser un número ≥ 0.` });
     });
-    const suma = pesos.reduce((s, x) => s + (x >= 0 ? x : 0), 0);
+    const suma = pesos.reduce((s, x) => s + (valido(x) ? x : 0), 0);
     if (Math.abs(suma - 1) > 0.001)
       avisos.push({ campo: "pesos", mensaje: `Los pesos suman ${suma.toFixed(3).replace(".", ",")} y deben sumar 1.` });
   }
   return avisos;
+}
+
+export function validarNormalizacion(X: number[][], nombres: string[], normalizacion: Normalizacion): Aviso[] {
+  if (normalizacion !== "suma") return [];
+  return nombres
+    .filter((_, i) => X.some((fila) => fila[i] < 0))
+    .map((nombre) => ({
+      campo: "normalizacion",
+      mensaje: `La normalización por suma necesita valores ≥ 0 y "${nombre}" tiene valores negativos: dividir por su suma invertiría el orden. Usa la normalización lineal o la vectorial.`,
+    }));
 }
 
 export function validarMontecarlo(corridas: number, semilla: number): Aviso[] {

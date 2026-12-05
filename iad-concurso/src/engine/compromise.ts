@@ -1,5 +1,5 @@
 import { ranking } from "./ahp";
-import { columna, transponer, type Sentido } from "./normalize";
+import { columna, porSuma, transponer, vectorial, type Sentido } from "./normalize";
 
 export type Normalizacion = "lineal" | "vectorial" | "suma";
 
@@ -15,17 +15,8 @@ export interface Compromiso {
 
 export function brechas(X: number[][], sentidos: Sentido[], normalizacion: Normalizacion): number[][] {
   const cols = sentidos.map((sentido, i) => {
-    const raw = columna(X, i);
-    let v: number[];
-    if (normalizacion === "vectorial") {
-      const norma = Math.sqrt(raw.reduce((s, x) => s + x * x, 0));
-      v = Math.abs(norma) < 1e-12 ? raw.map(() => 0) : raw.map((x) => x / norma);
-    } else if (normalizacion === "suma") {
-      const total = raw.reduce((s, x) => s + x, 0);
-      v = Math.abs(total) < 1e-12 ? raw.map(() => 0) : raw.map((x) => x / total);
-    } else {
-      v = raw;
-    }
+    const valores = columna(X, i);
+    const v = normalizacion === "vectorial" ? vectorial(valores) : normalizacion === "suma" ? porSuma(valores) : valores;
     const ideal = sentido === "max" ? Math.max(...v) : Math.min(...v);
     const anti = sentido === "max" ? Math.min(...v) : Math.max(...v);
     if (Math.abs(ideal - anti) < 1e-12) return v.map(() => 0);
@@ -36,8 +27,10 @@ export function brechas(X: number[][], sentidos: Sentido[], normalizacion: Norma
 
 export function distancia(d: number[], w: number[], p: number): number {
   const t = d.map((x, i) => w[i] * x);
-  if (p === Infinity) return Math.max(...t);
-  return Math.pow(t.reduce((s, x) => s + Math.pow(x, p), 0), 1 / p);
+  const mayor = Math.max(...t);
+  if (!(mayor > 0)) return 0;
+  if (p === Infinity) return mayor;
+  return mayor * Math.pow(t.reduce((s, x) => s + Math.pow(x / mayor, p), 0), 1 / p);
 }
 
 export function compromiso(X: number[][], sentidos: Sentido[], w: number[], p: number, normalizacion: Normalizacion = "lineal"): Compromiso {

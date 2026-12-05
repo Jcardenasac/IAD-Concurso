@@ -10,6 +10,7 @@ import { Aviso } from "@/components/ui/Aviso";
 import { Formula } from "@/components/ui/Formula";
 import { Info } from "@/components/ui/Info";
 import { formato } from "@/components/ui/formato";
+import { Desplazable } from "@/components/ui/Desplazable";
 import ui from "@/components/ui/ui.module.css";
 import { useModelo, useResultado } from "@/model/store";
 
@@ -25,7 +26,11 @@ export function Paso4Normalizar() {
     () => ({
       tooltip: { trigger: "axis" as const, valueFormatter: (v: unknown) => formato(Number(v)) },
       grid: { left: 48, right: 72, top: 24, bottom: 48 },
-      xAxis: { type: "category" as const, data: criterios.map((c) => c.nombre), axisLabel: { interval: 0 } },
+      xAxis: {
+        type: "category" as const,
+        data: criterios.map((c) => c.nombre),
+        axisLabel: { interval: 0, width: Math.max(60, Math.round(640 / Math.max(criterios.length, 1))), overflow: "break" as const },
+      },
       yAxis: { type: "value" as const, min: 0, max: 1, name: "Z′" },
       series: alternativas.map(({ nombre }, j) => ({
         name: nombre,
@@ -58,7 +63,7 @@ export function Paso4Normalizar() {
             2 · Suma = 1 (P)
           </button>
         </div>
-        <div className={ui.desplazable} role="tabpanel">
+        <Desplazable etiqueta="Tabla de normalización" role="tabpanel">
           <table className={ui.tabla}>
             <thead>
               <tr>
@@ -66,8 +71,12 @@ export function Paso4Normalizar() {
                 {modelo.criterios.map((c) => (
                   <th key={c.id} scope="col">
                     {c.nombre}
-                    <br />
-                    <span className={ui.secundario}>{c.tipo === "cualitativo" || c.sentido === "max" ? "Máx" : "Mín"}</span>
+                    {calculo.X !== null && (
+                      <>
+                        <br />
+                        <span className={ui.secundario}>{c.tipo === "cualitativo" || c.sentido === "max" ? "Máx" : "Mín"}</span>
+                      </>
+                    )}
                   </th>
                 ))}
               </tr>
@@ -91,7 +100,7 @@ export function Paso4Normalizar() {
               </tr>
             </tfoot>
           </table>
-        </div>
+        </Desplazable>
         {calculo.avisos.length > 0 && (
           <Aviso tipo="alerta">
             <ul>

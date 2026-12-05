@@ -20,20 +20,23 @@ export function curvas(f: (t: number) => number[], pasos = 101): { t: number[]; 
 
 export function puntosDeCambio(f: (t: number) => number[], pasos = 101, tol = 1e-4): PuntoDeCambio[] {
   const cambios: PuntoDeCambio[] = [];
+  const buscar = (a: number, ga: number, b: number, gb: number) => {
+    let [izq, der] = [a, b];
+    while (der - izq > tol) {
+      const medio = (izq + der) / 2;
+      if (ganador(f(medio)) === ga) izq = medio;
+      else der = medio;
+    }
+    const despues = ganador(f(der));
+    cambios.push({ t: (izq + der) / 2, antes: ga, despues });
+    if (despues !== gb && der < b) buscar(der, despues, b, gb);
+  };
   let a = 0;
   let ga = ganador(f(0));
   for (let k = 1; k < pasos; k++) {
     const b = k / (pasos - 1);
     const gb = ganador(f(b));
-    if (gb !== ga) {
-      let [izq, der] = [a, b];
-      while (der - izq > tol) {
-        const medio = (izq + der) / 2;
-        if (ganador(f(medio)) === ga) izq = medio;
-        else der = medio;
-      }
-      cambios.push({ t: (izq + der) / 2, antes: ga, despues: ganador(f(der)) });
-    }
+    if (gb !== ga) buscar(a, ga, b, gb);
     a = b;
     ga = gb;
   }

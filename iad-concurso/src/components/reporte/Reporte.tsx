@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { formato } from "@/components/ui/formato";
+import { Desplazable } from "@/components/ui/Desplazable";
 import ui from "@/components/ui/ui.module.css";
-import { estabilidad, ganadores, montecarloDelModelo, tablas } from "@/model/informe";
+import { enumerar, estabilidad, etiquetaP, ganadores, montecarloDelModelo, tablas } from "@/model/informe";
 import { useModelo, useResultado } from "@/model/store";
 import estilos from "./reporte.module.css";
 
@@ -41,14 +42,15 @@ export function Reporte() {
       </div>
       <h1>{modelo.nombre}</h1>
       <p>
-        Alternativa recomendada: <strong>{modelo.alternativas[datos.g.ahp].nombre}</strong> · método de pesos {modelo.config.metodoPesos} ·
-        normalización de compromiso {modelo.config.normalizacionCompromiso} · p = {modelo.config.p} · generado el{" "}
+        {datos.g.ahp.length > 1 ? "Empate en AHP entre" : "Alternativa recomendada:"}{" "}
+        <strong>{enumerar(datos.g.ahp.map((j) => modelo.alternativas[j].nombre))}</strong> · método de pesos {modelo.config.metodoPesos} ·
+        normalización de compromiso {modelo.config.normalizacionCompromiso} · p = {etiquetaP(modelo.config.p).slice(1)} · generado el{" "}
         {new Date().toLocaleDateString("es-CO")}
       </p>
       {Object.entries(datos.hojas).map(([nombre, filas]) => (
         <section key={nombre}>
           <h2>{nombre}</h2>
-          <div className={ui.desplazable}>
+          <Desplazable etiqueta={`Tabla ${nombre}`}>
             <table className={ui.tabla}>
               <tbody>
                 {filas.map((fila, i) => (
@@ -56,7 +58,7 @@ export function Reporte() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </Desplazable>
         </section>
       ))}
     </main>

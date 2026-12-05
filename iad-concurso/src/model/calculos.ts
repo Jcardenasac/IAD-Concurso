@@ -6,7 +6,7 @@ import { grupos, hojas, juicioPara, pesosGlobales, pesosLocales, type Juicios, t
 import { minMax, normalizarAHP, transponer, convertirCualitativos as convertirCualitativosEngine } from "@/engine/normalize";
 import type { Matriz } from "@/engine/saaty";
 import { reajustar } from "@/engine/sensitivity";
-import { validarCompromiso, validarDatos, validarJerarquia, type Aviso } from "@/engine/validate";
+import { validarCompromiso, validarDatos, validarJerarquia, validarNormalizacion, type Aviso } from "@/engine/validate";
 import { calcularPesos } from "@/engine/weights";
 import type { Decisor, Modelo } from "./schema";
 
@@ -85,11 +85,18 @@ export function calcular(m: Modelo): Resultado {
   }
 
   const { C, aportes } = calificacionAHP(normalizado.P, w);
+  if (!C.every(Number.isFinite)) {
+    const aviso = { campo: "calculo", mensaje: "No se pudo calcular la calificación: revisa que la matriz y la escala cualitativa tengan solo números válidos." };
+    return { erroresDatos: [...erroresDatos, aviso], erroresJerarquia, calculo: null };
+  }
   const puestos = ranking(C, true);
-  const erroresCompromiso = validarCompromiso(m);
+  const datosCompromiso = X ?? normalizado.P;
+  const erroresCompromiso = [
+    ...validarCompromiso(m),
+    ...validarNormalizacion(datosCompromiso, m.criterios.map((c) => c.nombre), m.config.normalizacionCompromiso),
+  ];
   const pesosCompromiso = m.config.pesosCompromiso === "ahp" ? w : m.criterios.map((c) => m.config.pesosDirectos[c.id] ?? 0);
   const sentidos = m.criterios.map((c) => (X && c.tipo === "cuantitativo" ? c.sentido : "max"));
-  const datosCompromiso = X ?? normalizado.P;
   return {
     erroresDatos,
     erroresJerarquia,

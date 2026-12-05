@@ -9,7 +9,9 @@ import estilos from "@/components/layout/layout.module.css";
 import { Formula } from "@/components/ui/Formula";
 import { Info } from "@/components/ui/Info";
 import { formato } from "@/components/ui/formato";
+import { Desplazable } from "@/components/ui/Desplazable";
 import ui from "@/components/ui/ui.module.css";
+import { enumerar } from "@/model/informe";
 import { useModelo, useResultado } from "@/model/store";
 
 export function Paso5Resultados() {
@@ -42,6 +44,8 @@ export function Paso5Resultados() {
   if (!calculo) return null;
   const [primera, segunda] = calculo.orden;
   const ventaja = segunda === undefined ? NaN : calculo.C[primera] - calculo.C[segunda];
+  const empatadas = calculo.orden.filter((j) => calculo.puestos[j] === 1);
+  const empate = empatadas.length > 1;
   const dominadas = new Set(calculo.dominadas.map((d) => d.dominada)).size;
 
   return (
@@ -50,15 +54,15 @@ export function Paso5Resultados() {
         <h1>Paso 5 · Resultados AHP</h1>
         <div className={ui.cifras}>
           <div className={ui.cifra}>
-            <span>Mejor alternativa</span>
-            <strong>{alternativas[primera].nombre}</strong>
+            <span>{empate ? "Empate en el primer puesto" : "Mejor alternativa"}</span>
+            <strong>{enumerar(empatadas.map((j) => alternativas[j].nombre))}</strong>
           </div>
           <div className={ui.cifra}>
             <span>Calificación</span>
             <strong>{formato(calculo.C[primera], 4)}</strong>
           </div>
           <div className={ui.cifra}>
-            <span>Ventaja sobre la 2.ª{ventaja < 0.02 ? " (estrecha)" : ""}</span>
+            <span>Ventaja sobre la 2.ª{empate ? " (empate)" : ventaja < 0.02 ? " (estrecha)" : ""}</span>
             <strong style={{ color: ventaja < 0.02 ? "var(--warning)" : undefined }}>{formato(ventaja, 4)}</strong>
           </div>
           <div className={ui.cifra}>
@@ -78,7 +82,7 @@ export function Paso5Resultados() {
           titulo="Barras horizontales apiladas con el aporte de cada criterio a la calificación de cada alternativa"
         />
 
-        <div className={ui.desplazable}>
+        <Desplazable etiqueta="Calificación AHP y aporte por criterio">
           <table className={ui.tabla}>
             <caption className="sr-only">Calificación AHP y aporte por criterio</caption>
             <thead>
@@ -110,7 +114,7 @@ export function Paso5Resultados() {
               ))}
             </tbody>
           </table>
-        </div>
+        </Desplazable>
       </motion.main>
 
       <HelpPanel>

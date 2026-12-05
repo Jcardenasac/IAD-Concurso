@@ -9,7 +9,6 @@ import { Manchas } from "./Manchas";
 
 const CLAVE_INTRO = "iad-bienvenida-vista";
 const DURACION_INTRO = 1750;
-const DURACION_INTRO_REDUCIDA = 900;
 const RESORTE = { stiffness: 40, damping: 18, mass: 0.8 };
 
 function introVista() {
@@ -29,7 +28,8 @@ function marcarIntroVista() {
 }
 
 export function Escenario({ children }: { children: ReactNode }) {
-  const [listo, setListo] = useState(false);
+  const [fase, setFase] = useState<"inicial" | "intro" | "lista">("inicial");
+  const listo = fase === "lista";
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const punteroX = useSpring(x, RESORTE);
@@ -37,12 +37,22 @@ export function Escenario({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const reducido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const espera = introVista() ? 0 : reducido ? DURACION_INTRO_REDUCIDA : DURACION_INTRO;
-    const temporizador = window.setTimeout(() => {
+    const omitir = introVista() || reducido;
+    const terminar = () => {
       marcarIntroVista();
-      setListo(true);
-    }, espera);
-    return () => window.clearTimeout(temporizador);
+      setFase("lista");
+    };
+    const inicio = window.setTimeout(() => (omitir ? terminar() : setFase("intro")), 0);
+    if (omitir) return () => window.clearTimeout(inicio);
+    const temporizador = window.setTimeout(terminar, DURACION_INTRO);
+    window.addEventListener("pointerdown", terminar, { once: true });
+    window.addEventListener("keydown", terminar, { once: true });
+    return () => {
+      window.clearTimeout(inicio);
+      window.clearTimeout(temporizador);
+      window.removeEventListener("pointerdown", terminar);
+      window.removeEventListener("keydown", terminar);
+    };
   }, []);
 
   useEffect(() => {
@@ -67,7 +77,7 @@ export function Escenario({ children }: { children: ReactNode }) {
         <div className={estilos.contenido} data-revelada={listo}>
           {children}
         </div>
-        <AnimatePresence>{!listo && <Intro key="intro" />}</AnimatePresence>
+        <AnimatePresence>{fase === "intro" && <Intro key="intro" />}</AnimatePresence>
       </ContextoEscena>
     </MotionConfig>
   );

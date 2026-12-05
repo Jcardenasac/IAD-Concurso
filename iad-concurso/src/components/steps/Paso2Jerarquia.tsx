@@ -114,7 +114,11 @@ export function Paso2Jerarquia() {
               type="button"
               className={`${ui.boton} ${ui.compacto} ${ui.peligro}`}
               aria-label={`Eliminar ${titulo}`}
-              onClick={() => ponerJerarquia(filtrar(jerarquia, (n) => n.id !== nodo.id))}
+              onClick={() => {
+                const dentro = recorrer(nodo).length - 1;
+                const aviso = `Eliminar «${titulo}» también elimina los ${dentro} nodos que tiene adentro (subcriterios y hojas). ¿Continuar?`;
+                if (dentro === 0 || window.confirm(aviso)) ponerJerarquia(filtrar(jerarquia, (n) => n.id !== nodo.id));
+              }}
             >
               ×
             </button>

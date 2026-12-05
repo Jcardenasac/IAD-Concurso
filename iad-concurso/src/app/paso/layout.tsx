@@ -9,6 +9,9 @@ import estilos from "@/components/layout/layout.module.css";
 export default function LayoutPasos({ children }: LayoutProps<"/paso">) {
   return (
     <Coreografia className={estilos.app}>
+      <a href="#contenido" className={estilos.saltarContenido}>
+        Saltar al contenido
+      </a>
       <Pieza className={estilos.navegacion}>
         <Header />
         <Stepper />
@@ -16,7 +19,9 @@ export default function LayoutPasos({ children }: LayoutProps<"/paso">) {
       <Guia />
       <div className={estilos.escena}>
         <Acentos variante="pasos" />
-        <div className={estilos.cuerpo}>{children}</div>
+        <div className={estilos.cuerpo} id="contenido" tabIndex={-1}>
+          {children}
+        </div>
       </div>
       <Footer />
     </Coreografia>

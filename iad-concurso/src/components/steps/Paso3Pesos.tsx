@@ -10,6 +10,7 @@ import { Formula } from "@/components/ui/Formula";
 import { formato, fraccion } from "@/components/ui/formato";
 import { Info } from "@/components/ui/Info";
 import { SaatySlider } from "@/components/ui/SaatySlider";
+import { Desplazable } from "@/components/ui/Desplazable";
 import ui from "@/components/ui/ui.module.css";
 import { consistencia, indiceAleatorio, juiciosInconsistentes } from "@/engine/consistency";
 import { grupos, hojas } from "@/engine/hierarchy";
@@ -62,7 +63,7 @@ function Comparador({ pestana, metodo }: { pestana: Pestana; metodo: MetodoPesos
       <div className={estilos.columnas}>
         <section>
           <h3>Matriz recíproca</h3>
-          <div className={ui.desplazable}>
+          <Desplazable etiqueta="Matriz recíproca">
             <table className={ui.tabla}>
               <thead>
                 <tr>
@@ -89,7 +90,7 @@ function Comparador({ pestana, metodo }: { pestana: Pestana; metodo: MetodoPesos
                 ))}
               </tbody>
             </table>
-          </div>
+          </Desplazable>
           <p className={ui.secundario}>
             <span className={ui.manual}>Azul</span>: lo que ingresaste. Gris: se completa solo (<Formula tex="a_{ji} = 1/a_{ij}" />
             ).
@@ -98,7 +99,7 @@ function Comparador({ pestana, metodo }: { pestana: Pestana; metodo: MetodoPesos
 
         <section>
           <h3>Pesos por método</h3>
-          <div className={ui.desplazable}>
+          <Desplazable etiqueta="Pesos por método">
             <table className={ui.tabla}>
               <thead>
                 <tr>
@@ -123,7 +124,7 @@ function Comparador({ pestana, metodo }: { pestana: Pestana; metodo: MetodoPesos
                 ))}
               </tbody>
             </table>
-          </div>
+          </Desplazable>
         </section>
       </div>
 
@@ -249,7 +250,7 @@ function Grupal({ modelo }: { modelo: Modelo }) {
         <input ref={archivo} type="file" accept=".json,application/json" multiple hidden onChange={importar} />
       </div>
       {decisores.length > 0 && (
-        <div className={ui.desplazable}>
+        <Desplazable etiqueta="Decisores guardados">
           <table className={ui.tabla}>
             <caption className="sr-only">Decisores guardados</caption>
             <thead>
@@ -282,7 +283,7 @@ function Grupal({ modelo }: { modelo: Modelo }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </Desplazable>
       )}
       <div className={ui.barra} style={{ marginTop: 12 }}>
         <button type="button" className={`${ui.boton} ${ui.principal}`} disabled={decisores.length < 2} onClick={combinar}>

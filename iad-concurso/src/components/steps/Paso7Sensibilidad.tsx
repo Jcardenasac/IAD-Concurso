@@ -22,13 +22,14 @@ function Montecarlo() {
   const modelo = useModelo((estado) => estado.modelo);
   const { cambiar } = useModelo.getState();
   const { calculo } = useResultado();
-  const [resultado, setResultado] = useState<{ P: number[][]; datos: ResultadoMontecarlo } | null>(null);
+  const [resultado, setResultado] = useState<{ clave: string; datos: ResultadoMontecarlo } | null>(null);
   const [avance, setAvance] = useState<number | null>(null);
   const trabajador = useRef<Worker | null>(null);
   const { corridas, semilla } = modelo.config.montecarlo;
   const errores = validarMontecarlo(corridas, semilla);
   const nombres = modelo.alternativas.map((a) => a.nombre);
-  const vigente = resultado && resultado.P === calculo?.P ? resultado.datos : null;
+  const clave = useMemo(() => (calculo ? JSON.stringify([calculo.P, corridas, semilla]) : ""), [calculo, corridas, semilla]);
+  const vigente = resultado && resultado.clave === clave ? resultado.datos : null;
 
   useEffect(() => () => trabajador.current?.terminate(), []);
 
@@ -64,11 +65,12 @@ function Montecarlo() {
     const w = new Worker(new URL("../../engine/montecarlo.worker.ts", import.meta.url));
     trabajador.current = w;
     const P = calculo.P;
+    const claveSimulada = clave;
     setAvance(0);
     w.onmessage = (e: MessageEvent<{ avance?: number; resultado?: ResultadoMontecarlo }>) => {
       if (e.data.avance !== undefined) setAvance(e.data.avance);
       if (e.data.resultado) {
-        setResultado({ P, datos: e.data.resultado });
+        setResultado({ clave: claveSimulada, datos: e.data.resultado });
         setAvance(null);
         w.terminate();
       }

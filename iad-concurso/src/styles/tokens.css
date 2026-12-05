@@ -118,6 +118,11 @@ select option {
   color: var(--text);
 }
 
+::placeholder {
+  color: rgb(196 203 228 / 0.75);
+  opacity: 1;
+}
+
 .katex-display {
   overflow-x: auto;
   overflow-y: hidden;
@@ -200,6 +205,11 @@ input[type="range"]:focus-visible::-moz-range-thumb {
     --vidrio-velo: rgb(13 9 51 / 0.96);
     --vidrio-desenfoque: none;
   }
+}
+
+@page {
+  size: A4 landscape;
+  margin: 12mm;
 }
 
 @media print {

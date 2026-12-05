@@ -20,9 +20,9 @@ export function Guia() {
 
   if (!ruta) {
     return (
-      <motion.p className={`${estilos.guia} ${estilos.guiaVacia}`} variants={revelar}>
+      <motion.aside className={`${estilos.guia} ${estilos.guiaVacia}`} aria-label="Guía de uso" variants={revelar}>
         ¿Primera vez? <Link href="/">Elige qué quieres trabajar</Link> y te guiamos paso a paso.
-      </motion.p>
+      </motion.aside>
     );
   }
 

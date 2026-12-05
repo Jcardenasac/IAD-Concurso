@@ -18,7 +18,7 @@ const atkinson = Atkinson_Hyperlegible({
 });
 
 export const metadata: Metadata = {
-  title: { default: "ParetoX · AHP y programación de compromiso", template: "%s · [Nombre]" },
+  title: { default: "ParetoX · AHP y programación de compromiso", template: "%s · ParetoX" },
   description:
     "Herramienta para resolver problemas multiobjetivo discretos con AHP y programación de compromiso, paso a paso.",
 };

@@ -12,7 +12,7 @@ import { Formula } from "@/components/ui/Formula";
 import ui from "@/components/ui/ui.module.css";
 import { leerNumero } from "@/engine/normalize";
 import { EJEMPLOS } from "@/model/ejemplos";
-import { aCSV, leerCSV, leerExcel, modeloATabla, tablaAModelo } from "@/model/io-tabla";
+import { aCSV, importarTabla, leerCSV, leerExcel, modeloATabla } from "@/model/io-tabla";
 import { descargar } from "@/components/ui/descargar";
 import { agregarHijo, filtrar, idsDelArbol, nuevoId } from "@/model/arbol";
 import type { Criterio, Modelo } from "@/model/schema";
@@ -35,7 +35,7 @@ export function Paso1Datos() {
   const errores = (campo: string) => porCampo.get(campo) ?? [];
   const { alternativas, criterios, matriz, escalaCualitativa: escala } = modelo;
   const archivo = useRef<HTMLInputElement>(null);
-  const [importacion, setImportacion] = useState<{ tipo: "ok" | "error"; texto: string } | null>(null);
+  const [importacion, setImportacion] = useState<{ tipo: "ok" | "alerta" | "error"; texto: string; notas?: string[] } | null>(null);
 
   const importar = async (evento: ChangeEvent<HTMLInputElement>) => {
     const elegido = evento.target.files?.[0];
@@ -43,11 +43,12 @@ export function Paso1Datos() {
     if (!elegido) return;
     try {
       const filas = /\.xlsx$/i.test(elegido.name) ? await leerExcel(await elegido.arrayBuffer()) : leerCSV(await elegido.text());
-      const nuevo = tablaAModelo(filas, modelo);
+      const { modelo: nuevo, notas } = importarTabla(filas, modelo);
       setModelo(nuevo);
       setImportacion({
-        tipo: "ok",
+        tipo: nuevo.escalaCualitativa.some((g) => !Number.isFinite(g.valor)) ? "alerta" : "ok",
         texto: `Se importaron ${nuevo.alternativas.length} alternativas y ${nuevo.criterios.length} criterios de "${elegido.name}". Revisa el sentido y la unidad de cada criterio; la jerarquía quedó plana y los juicios en 1.`,
+        notas,
       });
     } catch (e) {
       setImportacion({ tipo: "error", texto: (e as Error).message });
@@ -148,7 +149,18 @@ export function Paso1Datos() {
             Descargar plantilla CSV
           </button>
         </div>
-        {importacion && <Aviso tipo={importacion.tipo}>{importacion.texto}</Aviso>}
+        {importacion && (
+          <Aviso tipo={importacion.tipo}>
+            <p>{importacion.texto}</p>
+            {importacion.notas && importacion.notas.length > 0 && (
+              <ul>
+                {importacion.notas.map((nota) => (
+                  <li key={nota}>{nota}</li>
+                ))}
+              </ul>
+            )}
+          </Aviso>
+        )}
 
         <div className={ui.desplazable}>
           <table className={ui.tabla}>

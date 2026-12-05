@@ -180,7 +180,12 @@ export function Paso8Decision() {
               key={nombre}
               type="button"
               className={`${ui.boton} ${ui.compacto}`}
-              onClick={() => descargar(`${base} - ${nombre}.csv`, new Blob([aCSV(filas)], { type: "text/csv;charset=utf-8" }))}
+              onClick={() =>
+                descargar(
+                  `${base} - ${nombre}.csv`,
+                  new Blob([aCSV(filas, nombre === "Datos" ? {} : { decimales: 6 })], { type: "text/csv;charset=utf-8" }),
+                )
+              }
             >
               {nombre}
             </button>

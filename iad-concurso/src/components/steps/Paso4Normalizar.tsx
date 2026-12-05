@@ -10,6 +10,7 @@ import { Aviso } from "@/components/ui/Aviso";
 import { Formula } from "@/components/ui/Formula";
 import { Info } from "@/components/ui/Info";
 import { formato } from "@/components/ui/formato";
+import { Desplazable } from "@/components/ui/Desplazable";
 import ui from "@/components/ui/ui.module.css";
 import { useModelo, useResultado } from "@/model/store";
 
@@ -58,7 +59,7 @@ export function Paso4Normalizar() {
             2 · Suma = 1 (P)
           </button>
         </div>
-        <div className={ui.desplazable} role="tabpanel">
+        <Desplazable etiqueta="Tabla de normalización" role="tabpanel">
           <table className={ui.tabla}>
             <thead>
               <tr>
@@ -91,7 +92,7 @@ export function Paso4Normalizar() {
               </tr>
             </tfoot>
           </table>
-        </div>
+        </Desplazable>
         {calculo.avisos.length > 0 && (
           <Aviso tipo="alerta">
             <ul>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { formato } from "@/components/ui/formato";
+import { Desplazable } from "@/components/ui/Desplazable";
 import ui from "@/components/ui/ui.module.css";
 import { enumerar, estabilidad, etiquetaP, ganadores, montecarloDelModelo, tablas } from "@/model/informe";
 import { useModelo, useResultado } from "@/model/store";
@@ -49,7 +50,7 @@ export function Reporte() {
       {Object.entries(datos.hojas).map(([nombre, filas]) => (
         <section key={nombre}>
           <h2>{nombre}</h2>
-          <div className={ui.desplazable}>
+          <Desplazable etiqueta={`Tabla ${nombre}`}>
             <table className={ui.tabla}>
               <tbody>
                 {filas.map((fila, i) => (
@@ -57,7 +58,7 @@ export function Reporte() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </Desplazable>
         </section>
       ))}
     </main>

@@ -9,6 +9,7 @@ import estilos from "@/components/layout/layout.module.css";
 import { Formula } from "@/components/ui/Formula";
 import { Info } from "@/components/ui/Info";
 import { formato } from "@/components/ui/formato";
+import { Desplazable } from "@/components/ui/Desplazable";
 import ui from "@/components/ui/ui.module.css";
 import { enumerar } from "@/model/informe";
 import { useModelo, useResultado } from "@/model/store";
@@ -81,7 +82,7 @@ export function Paso5Resultados() {
           titulo="Barras horizontales apiladas con el aporte de cada criterio a la calificación de cada alternativa"
         />
 
-        <div className={ui.desplazable}>
+        <Desplazable etiqueta="Calificación AHP y aporte por criterio">
           <table className={ui.tabla}>
             <caption className="sr-only">Calificación AHP y aporte por criterio</caption>
             <thead>
@@ -113,7 +114,7 @@ export function Paso5Resultados() {
               ))}
             </tbody>
           </table>
-        </div>
+        </Desplazable>
       </motion.main>
 
       <HelpPanel>

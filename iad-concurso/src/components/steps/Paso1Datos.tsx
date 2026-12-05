@@ -9,6 +9,7 @@ import { Aviso } from "@/components/ui/Aviso";
 import { CampoDiferido } from "@/components/ui/CampoDiferido";
 import { puedeReemplazar } from "@/components/ui/confirmar";
 import { Formula } from "@/components/ui/Formula";
+import { Desplazable } from "@/components/ui/Desplazable";
 import ui from "@/components/ui/ui.module.css";
 import { leerNumero } from "@/engine/normalize";
 import { EJEMPLOS } from "@/model/ejemplos";
@@ -162,7 +163,7 @@ export function Paso1Datos() {
           </Aviso>
         )}
 
-        <div className={ui.desplazable}>
+        <Desplazable etiqueta="Matriz de decisión">
           <table className={ui.tabla}>
             <thead>
               <tr>
@@ -292,7 +293,7 @@ export function Paso1Datos() {
               })}
             </tbody>
           </table>
-        </div>
+        </Desplazable>
 
         {erroresDatos.length === 0 ? (
           <Aviso tipo="ok">

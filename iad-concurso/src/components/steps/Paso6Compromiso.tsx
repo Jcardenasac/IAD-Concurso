@@ -10,6 +10,7 @@ import { Aviso } from "@/components/ui/Aviso";
 import { Formula } from "@/components/ui/Formula";
 import { formato } from "@/components/ui/formato";
 import { Info } from "@/components/ui/Info";
+import { Desplazable } from "@/components/ui/Desplazable";
 import ui from "@/components/ui/ui.module.css";
 import { etiquetaP } from "@/model/informe";
 import type { Modelo } from "@/model/schema";
@@ -161,7 +162,7 @@ export function Paso6Compromiso() {
 
         {comp && (
           <>
-            <div className={ui.desplazable}>
+            <Desplazable etiqueta="Calificación AHP y distancias al ideal">
               <table className={ui.tabla}>
                 <caption className="sr-only">Calificación AHP y distancias al ideal, con el puesto entre paréntesis</caption>
                 <thead>
@@ -197,7 +198,7 @@ export function Paso6Compromiso() {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </Desplazable>
 
             <Aviso tipo="ok">
               Conjunto compromiso{" "}

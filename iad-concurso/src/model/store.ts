@@ -18,6 +18,8 @@ interface EstadoModelo {
   setRuta: (ruta: string | null) => void;
   respaldo: boolean;
   cerrarRespaldo: () => void;
+  sinGuardar: boolean;
+  marcarGuardado: () => void;
 }
 
 function guardarRespaldo(dato: unknown) {
@@ -32,22 +34,24 @@ export const useModelo = create<EstadoModelo>()(
   persist(
     (set) => ({
       modelo: EJEMPLOS[0].modelo,
-      setModelo: (modelo) => set({ modelo }),
-      cambiar: (parcial) => set((estado) => ({ modelo: { ...estado.modelo, ...parcial } })),
-      renombrar: (nombre) => set((estado) => ({ modelo: { ...estado.modelo, nombre } })),
+      setModelo: (modelo) => set({ modelo, sinGuardar: false }),
+      cambiar: (parcial) => set((estado) => ({ modelo: { ...estado.modelo, ...parcial }, sinGuardar: true })),
+      renombrar: (nombre) => set((estado) => ({ modelo: { ...estado.modelo, nombre }, sinGuardar: true })),
       ruta: null,
       setRuta: (ruta) => set({ ruta }),
       respaldo: false,
       cerrarRespaldo: () => set({ respaldo: false }),
+      sinGuardar: false,
+      marcarGuardado: () => set({ sinGuardar: false }),
     }),
     {
       name: CLAVE_MODELO,
       version: 1,
       skipHydration: true,
-      partialize: (estado) => ({ modelo: estado.modelo, ruta: estado.ruta, respaldo: estado.respaldo }),
+      partialize: (estado) => ({ modelo: estado.modelo, ruta: estado.ruta, respaldo: estado.respaldo, sinGuardar: estado.sinGuardar }),
       migrate: (persistido) => persistido,
       merge: (persistido, actual) => {
-        const dato = (persistido ?? {}) as { modelo?: unknown; ruta?: unknown; respaldo?: unknown };
+        const dato = (persistido ?? {}) as { modelo?: unknown; ruta?: unknown; respaldo?: unknown; sinGuardar?: unknown };
         if (dato.modelo === undefined) return actual;
         try {
           return {
@@ -55,6 +59,7 @@ export const useModelo = create<EstadoModelo>()(
             modelo: leerModelo(dato.modelo),
             ruta: typeof dato.ruta === "string" ? dato.ruta : null,
             respaldo: dato.respaldo === true,
+            sinGuardar: dato.sinGuardar !== false,
           };
         } catch {
           guardarRespaldo(dato.modelo);

@@ -141,7 +141,14 @@ export function Paso8Decision() {
 
         <h2>Exportar</h2>
         <div className={ui.barra}>
-          <button type="button" className={ui.boton} onClick={() => descargar(`${base}.ahp.json`, new Blob([guardarModelo(modelo)], { type: "application/json" }))}>
+          <button
+            type="button"
+            className={ui.boton}
+            onClick={() => {
+              descargar(`${base}.ahp.json`, new Blob([guardarModelo(modelo)], { type: "application/json" }));
+              useModelo.getState().marcarGuardado();
+            }}
+          >
             Modelo .ahp.json
           </button>
           <button type="button" className={`${ui.boton} ${ui.principal}`} onClick={excel}>

@@ -7,6 +7,7 @@ import { HelpPanel } from "@/components/layout/HelpPanel";
 import estilos from "@/components/layout/layout.module.css";
 import { Aviso } from "@/components/ui/Aviso";
 import { CampoDiferido } from "@/components/ui/CampoDiferido";
+import { puedeReemplazar } from "@/components/ui/confirmar";
 import { Formula } from "@/components/ui/Formula";
 import ui from "@/components/ui/ui.module.css";
 import { leerNumero } from "@/engine/normalize";
@@ -118,7 +119,11 @@ export function Paso1Datos() {
       <motion.main className={estilos.tarjeta} variants={revelar}>
         <h1>Paso 1 · Datos</h1>
         <div className={ui.barra}>
-          <button type="button" className={`${ui.boton} ${ui.principal}`} onClick={() => archivo.current?.click()}>
+          <button
+            type="button"
+            className={`${ui.boton} ${ui.principal}`}
+            onClick={() => puedeReemplazar("importas una tabla") && archivo.current?.click()}
+          >
             Importar CSV/Excel
           </button>
           <input ref={archivo} type="file" accept=".csv,.xlsx,text/csv" hidden onChange={importar} />
@@ -128,7 +133,11 @@ export function Paso1Datos() {
           <button type="button" className={ui.boton} onClick={agregarCriterio}>
             + Criterio
           </button>
-          <button type="button" className={ui.boton} onClick={() => setModelo(EJEMPLOS[0].modelo)}>
+          <button
+            type="button"
+            className={ui.boton}
+            onClick={() => puedeReemplazar("cargas el ejemplo de la Clase 13") && setModelo(EJEMPLOS[0].modelo)}
+          >
             Cargar ejemplo de la Clase 13
           </button>
           <button

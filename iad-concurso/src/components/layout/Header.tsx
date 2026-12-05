@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRef, useState, type ChangeEvent } from "react";
 import { aparecer } from "@/components/escena/movimiento";
 import { Aviso } from "@/components/ui/Aviso";
+import { puedeReemplazar } from "@/components/ui/confirmar";
 import { descargar } from "@/components/ui/descargar";
 import ui from "@/components/ui/ui.module.css";
 import { EJEMPLOS } from "@/model/ejemplos";
@@ -20,12 +21,15 @@ function descargarRespaldo() {
 export function Header() {
   const modelo = useModelo((estado) => estado.modelo);
   const respaldo = useModelo((estado) => estado.respaldo);
-  const { renombrar, setModelo, cerrarRespaldo } = useModelo.getState();
+  const { renombrar, setModelo, cerrarRespaldo, marcarGuardado } = useModelo.getState();
   const archivo = useRef<HTMLInputElement>(null);
   const [error, setError] = useState("");
 
-  const guardar = () =>
-    descargar(`${modelo.nombre.trim() || "modelo"}.ahp.json`, new Blob([guardarModelo(modelo)], { type: "application/json" }));
+  const guardar = () => {
+    const actual = useModelo.getState().modelo;
+    descargar(`${actual.nombre.trim() || "modelo"}.ahp.json`, new Blob([guardarModelo(actual)], { type: "application/json" }));
+    marcarGuardado();
+  };
 
   const abrir = async (evento: ChangeEvent<HTMLInputElement>) => {
     const elegido = evento.target.files?.[0];
@@ -41,7 +45,7 @@ export function Header() {
 
   const cargarEjemplo = (id: string) => {
     const ejemplo = EJEMPLOS.find((e) => e.id === id);
-    if (ejemplo) setModelo(ejemplo.modelo);
+    if (ejemplo && puedeReemplazar(`cargas el ejemplo «${ejemplo.titulo}»`)) setModelo(ejemplo.modelo);
   };
 
   return (
@@ -68,7 +72,7 @@ export function Header() {
             </option>
           ))}
         </select>
-        <button type="button" className={ui.boton} onClick={() => archivo.current?.click()}>
+        <button type="button" className={ui.boton} onClick={() => puedeReemplazar("abres otro modelo") && archivo.current?.click()}>
           Abrir
         </button>
         <input ref={archivo} type="file" accept=".json,application/json" hidden onChange={abrir} />

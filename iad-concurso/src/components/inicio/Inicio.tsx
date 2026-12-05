@@ -8,6 +8,7 @@ import { Acentos } from "@/components/escena/Acentos";
 import { Coreografia } from "@/components/escena/Coreografia";
 import { aparecer, grupo, revelar } from "@/components/escena/movimiento";
 import { PASOS } from "@/components/layout/pasos";
+import { puedeReemplazar } from "@/components/ui/confirmar";
 import ui from "@/components/ui/ui.module.css";
 import { EJEMPLOS } from "@/model/ejemplos";
 import { modeloVacio } from "@/model/schema";
@@ -30,6 +31,7 @@ export function Inicio() {
   };
 
   const empezar = (ruta: Ruta, cargar?: "ejemplo" | "vacio") => {
+    if (cargar && !puedeReemplazar(cargar === "ejemplo" ? "empiezas con el ejemplo" : "empiezas en blanco")) return;
     if (cargar === "ejemplo") setModelo(EJEMPLOS.find((e) => e.id === ruta.ejemplo)!.modelo);
     if (cargar === "vacio") setModelo(modeloVacio());
     setRuta(ruta.id);

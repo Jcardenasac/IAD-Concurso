@@ -82,6 +82,12 @@
   }
 
   .hoja table {
+    break-inside: auto;
+    margin-bottom: 12px;
+    font-size: 0.7rem;
+  }
+
+  .hoja tr {
     break-inside: avoid;
   }
 

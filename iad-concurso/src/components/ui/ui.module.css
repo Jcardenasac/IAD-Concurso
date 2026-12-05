@@ -526,3 +526,19 @@ select.control.compacto {
     display: none;
   }
 }
+
+@media print {
+  .desplazable {
+    overflow: visible;
+  }
+
+  .tabla th,
+  .tabla td {
+    padding: 3px 5px;
+  }
+
+  .tabla thead th,
+  .tabla tbody th {
+    white-space: normal;
+  }
+}

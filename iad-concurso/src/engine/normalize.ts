@@ -39,6 +39,27 @@ export function sumaUno(col: number[]): Normalizado {
   return { valores: col.map((x) => x / total) };
 }
 
+export function convertirCualitativos(X: (number | string | undefined)[][], tipos: ("cuantitativo" | "cualitativo")[], escala: { etiqueta: string; valor: number }[]): number[][] {
+  return X.map((fila) =>
+    fila.map((valor, i) => {
+      if (tipos[i] === "cuantitativo") return leerNumero(valor);
+      return escala.find((g) => g.etiqueta === valor)?.valor ?? NaN;
+    }),
+  );
+}
+
+export function vectorial(col: number[], sentido: Sentido): number[] {
+  const z = sentido === "min" ? col.map((x) => -x) : col;
+  const norma = Math.sqrt(z.reduce((s, x) => s + x * x, 0));
+  return Math.abs(norma) < 1e-12 ? z.map(() => 0) : z.map((x) => x / norma);
+}
+
+export function porSuma(col: number[], sentido: Sentido): number[] {
+  const z = sentido === "min" ? col.map((x) => -x) : col;
+  const total = z.reduce((s, x) => s + x, 0);
+  return Math.abs(total) < 1e-12 ? z.map(() => 0) : z.map((x) => x / total);
+}
+
 export function normalizarAHP(X: number[][], sentidos: Sentido[], nombres = sentidos.map((_, j) => `${j + 1}`)): NormalizacionAHP {
   const avisos: string[] = [];
   const conAviso = (resultado: Normalizado, j: number) => {

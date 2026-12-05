@@ -314,7 +314,7 @@ export function Paso1Datos() {
                   max={1}
                   step={0.05}
                   style={{ width: 76 }}
-                  value={g.valor}
+                  value={Number.isFinite(g.valor) ? g.valor : ""}
                   onChange={(e) => editarEscala(k, { valor: e.target.valueAsNumber })}
                 />
                 <button

@@ -23,7 +23,7 @@ export function SaatySlider({
     pos === 0 ? "1 · igual" : pos > 0 ? `${pos + 1} a favor de ${izquierda}` : `${-pos + 1} a favor de ${derecha}`;
 
   return (
-    <div style={{ marginBottom: 16 }}>
+    <div className={ui.juicio}>
       <div className={ui.saaty}>
         <strong style={{ textAlign: "right" }}>{izquierda}</strong>
         <input

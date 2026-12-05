@@ -1,7 +1,9 @@
 "use client";
 
+import { motion } from "motion/react";
 import Link from "next/link";
 import { useRef, useState, type ChangeEvent } from "react";
+import { aparecer } from "@/components/escena/movimiento";
 import { Aviso } from "@/components/ui/Aviso";
 import { descargar } from "@/components/ui/descargar";
 import ui from "@/components/ui/ui.module.css";
@@ -38,18 +40,18 @@ export function Header() {
 
   return (
     <header className={estilos.encabezado}>
-      <p className={estilos.marca}>
+      <motion.p className={estilos.marca} variants={aparecer}>
         <Link href="/" className={estilos.marcaEnlace}>
           [Nombre]
         </Link>
-      </p>
+      </motion.p>
       <input
         className={estilos.nombreModelo}
         aria-label="Nombre del modelo"
         value={modelo.nombre}
         onChange={(evento) => renombrar(evento.target.value)}
       />
-      <div className={estilos.acciones}>
+      <motion.div className={estilos.acciones} variants={aparecer}>
         <select className={ui.control} aria-label="Cargar un ejemplo" value="" onChange={(e) => cargarEjemplo(e.target.value)}>
           <option value="" disabled>
             Ejemplos…
@@ -67,7 +69,7 @@ export function Header() {
         <button type="button" className={`${ui.boton} ${ui.principal}`} onClick={guardar}>
           Guardar
         </button>
-      </div>
+      </motion.div>
       {error && (
         <div className={estilos.errorEncabezado}>
           <Aviso tipo="error">{error}</Aviso>

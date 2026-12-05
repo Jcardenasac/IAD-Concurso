@@ -1,8 +1,10 @@
 "use client";
 
+import { motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { revelar } from "@/components/escena/movimiento";
 import { RUTAS } from "@/components/inicio/rutas";
 import ui from "@/components/ui/ui.module.css";
 import { useModelo } from "@/model/store";
@@ -18,9 +20,9 @@ export function Guia() {
 
   if (!ruta) {
     return (
-      <p className={`${estilos.guia} ${estilos.guiaVacia}`}>
+      <motion.p className={`${estilos.guia} ${estilos.guiaVacia}`} variants={revelar}>
         ¿Primera vez? <Link href="/">Elige qué quieres trabajar</Link> y te guiamos paso a paso.
-      </p>
+      </motion.p>
     );
   }
 
@@ -28,7 +30,7 @@ export function Guia() {
   const siguiente = k >= 0 ? ruta.pasos[k + 1] : (ruta.pasos.find((p) => p.paso > (actual ?? 0)) ?? ruta.pasos[0]);
 
   return (
-    <section className={estilos.guia} aria-labelledby="titulo-guia">
+    <motion.section className={estilos.guia} aria-labelledby="titulo-guia" variants={revelar}>
       <div className={estilos.guiaCabeza}>
         <h2 id="titulo-guia">Guía · {ruta.titulo}</h2>
         <ol className={estilos.guiaPasos}>
@@ -72,6 +74,6 @@ export function Guia() {
           )}
         </p>
       )}
-    </section>
+    </motion.section>
   );
 }

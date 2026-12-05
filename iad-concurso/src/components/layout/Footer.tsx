@@ -1,7 +1,9 @@
 "use client";
 
+import { motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { revelar } from "@/components/escena/movimiento";
 import { pasoDisponible } from "@/model/calculos";
 import { useResultado } from "@/model/store";
 import estilos from "./layout.module.css";
@@ -29,9 +31,9 @@ export function Footer() {
   const siguiente = PASOS[indice + 1];
 
   return (
-    <footer className={estilos.pie}>
+    <motion.footer className={estilos.pie} variants={revelar}>
       <Enlace paso={PASOS[indice - 1]} texto="← Anterior" />
       <Enlace paso={siguiente && pasoDisponible(resultado, siguiente.numero) ? siguiente : undefined} texto="Siguiente →" />
-    </footer>
+    </motion.footer>
   );
 }

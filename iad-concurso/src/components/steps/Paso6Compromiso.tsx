@@ -1,7 +1,9 @@
 "use client";
 
+import { motion } from "motion/react";
 import { useMemo } from "react";
 import { EChart, PALETA } from "@/components/charts/EChart";
+import { revelar } from "@/components/escena/movimiento";
 import { HelpPanel } from "@/components/layout/HelpPanel";
 import estilos from "@/components/layout/layout.module.css";
 import { Aviso } from "@/components/ui/Aviso";
@@ -66,7 +68,7 @@ export function Paso6Compromiso() {
 
   return (
     <>
-      <main className={estilos.tarjeta}>
+      <motion.main className={estilos.tarjeta} variants={revelar}>
         <h1>Paso 6 · Compromiso</h1>
         <div className={ui.barra}>
           <label>
@@ -214,7 +216,7 @@ export function Paso6Compromiso() {
             />
           </>
         )}
-      </main>
+      </motion.main>
 
       <HelpPanel>
         <p>

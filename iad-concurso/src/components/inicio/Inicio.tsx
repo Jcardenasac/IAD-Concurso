@@ -1,8 +1,12 @@
 "use client";
 
+import { motion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import { Acentos } from "@/components/escena/Acentos";
+import { Coreografia } from "@/components/escena/Coreografia";
+import { aparecer, grupo, revelar } from "@/components/escena/movimiento";
 import { PASOS } from "@/components/layout/pasos";
 import ui from "@/components/ui/ui.module.css";
 import { EJEMPLOS } from "@/model/ejemplos";
@@ -10,6 +14,8 @@ import { modeloVacio } from "@/model/schema";
 import { useModelo } from "@/model/store";
 import estilos from "./inicio.module.css";
 import { RUTAS, type Ruta } from "./rutas";
+
+import Image from "next/image";
 
 export function Inicio() {
   const modelo = useModelo((estado) => estado.modelo);
@@ -34,38 +40,69 @@ export function Inicio() {
   const ejemplo = elegida && EJEMPLOS.find((e) => e.id === elegida.ejemplo);
 
   return (
-    <div className={estilos.pagina}>
-      <header className={estilos.cabeza}>
-        <p className={estilos.marca}>[Nombre]</p>
-        <Link href="/paso/1" className={estilos.saltar}>
-          Ir directo a la herramienta →
-        </Link>
-      </header>
+    <Coreografia className={estilos.pagina}>
+      <motion.header className={estilos.cabeza} variants={revelar}>
+        <motion.p  variants={aparecer}>
+          <motion.div variants={aparecer}>
+            <Link href="/" style={{ display: 'inline-flex', alignItems: 'center' }}>
+            <Image
+            src="/paretox-grande.jpg"
+            alt="ParetoX"
+            width={280}
+            height={100}
+            priority
+            style={{
+              height: '100px',
+              width: 'auto',
+              objectFit: 'contain',
+              borderRadius: '16px',
+            }}
+          />
+            </Link>
+          </motion.div>
+        </motion.p>
+        <motion.div variants={aparecer}>
+          <Link href="/paso/1" className={estilos.saltar}>
+            Ir directo a la herramienta →
+          </Link>
+        </motion.div>
+      </motion.header>
 
       <main>
-        <section className={estilos.portada}>
-          <h1>Decisiones con varios criterios, paso a paso</h1>
-          <p>
-            Una herramienta para resolver problemas multiobjetivo discretos con AHP y programación de compromiso. Elige qué quieres
-            trabajar: te explicamos el tema y te guiamos por los pasos que necesitas.
-          </p>
-        </section>
+        <div className={estilos.escenaPortada}>
+          <Acentos variante="inicio" />
+          <motion.section className={estilos.portada} variants={revelar}>
+            <motion.h1 variants={aparecer}>
+              Decisiones con varios criterios, <span className={estilos.realce}>paso a paso</span>
+            </motion.h1>
+            <motion.p variants={aparecer}>
+              Una herramienta para resolver problemas multiobjetivo discretos con AHP y programación de compromiso. Elige qué quieres
+              trabajar: te explicamos el tema y te guiamos por los pasos que necesitas.
+            </motion.p>
+          </motion.section>
+        </div>
 
-        <section aria-labelledby="titulo-temas">
-          <h2 id="titulo-temas" className={estilos.subtitulo}>
+        <section aria-labelledby="titulo-temas" className={estilos.temas}>
+          <motion.h2 id="titulo-temas" className={estilos.subtitulo} variants={aparecer}>
             ¿Qué quieres trabajar?
-          </h2>
-          <ul className={estilos.tarjetas}>
+          </motion.h2>
+          <motion.ul className={estilos.tarjetas} variants={grupo}>
             {RUTAS.map((ruta) => (
               <li key={ruta.id}>
-                <button type="button" className={estilos.tarjeta} onClick={() => abrir(ruta)} aria-haspopup="dialog">
+                <motion.button
+                  type="button"
+                  className={estilos.tarjeta}
+                  onClick={() => abrir(ruta)}
+                  aria-haspopup="dialog"
+                  variants={revelar}
+                >
                   <span className={estilos.tituloTarjeta}>{ruta.titulo}</span>
                   <span className={estilos.resumen}>{ruta.resumen}</span>
                   <span className={estilos.pie}>{ruta.pasos.map((p) => PASOS[p.paso - 1].titulo).join(" → ")}</span>
-                </button>
+                </motion.button>
               </li>
             ))}
-          </ul>
+          </motion.ul>
         </section>
       </main>
 
@@ -117,6 +154,6 @@ export function Inicio() {
           </div>
         )}
       </dialog>
-    </div>
+    </Coreografia>
   );
 }

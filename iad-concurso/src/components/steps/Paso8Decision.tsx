@@ -1,7 +1,9 @@
 "use client";
 
+import { motion } from "motion/react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { revelar } from "@/components/escena/movimiento";
 import { HelpPanel } from "@/components/layout/HelpPanel";
 import estilos from "@/components/layout/layout.module.css";
 import { Aviso } from "@/components/ui/Aviso";
@@ -46,7 +48,7 @@ export function Paso8Decision() {
 
   return (
     <>
-      <main className={estilos.tarjeta}>
+      <motion.main className={estilos.tarjeta} variants={revelar}>
         <h1>Paso 8 · Decisión</h1>
         <div className={ui.cifra}>
           <span>Alternativa recomendada</span>
@@ -111,10 +113,10 @@ export function Paso8Decision() {
         </div>
         <p className={ui.secundario}>Cada gráfico de los pasos 4 a 7 tiene encima su botón PNG.</p>
         {error && <Aviso tipo="error">{error}</Aviso>}
-      </main>
+      </motion.main>
 
       <div className={estilos.lateral}>
-        <section className={estilos.tarjeta} aria-labelledby="titulo-validacion">
+        <motion.section className={estilos.tarjeta} aria-labelledby="titulo-validacion" variants={revelar}>
           <h2 id="titulo-validacion">Validación · Clase 13</h2>
           <p className={ui.secundario}>El motor se corre en vivo sobre el ejemplo de la clase y se compara con lo esperado.</p>
           <ul style={{ paddingLeft: 0, listStyle: "none" }}>
@@ -135,7 +137,7 @@ export function Paso8Decision() {
               </li>
             ))}
           </ul>
-        </section>
+        </motion.section>
         <HelpPanel>
           <p>La recomendación es la mejor alternativa en AHP, acompañada de la evidencia de los otros métodos.</p>
           <p>Si AHP, compromiso y Montecarlo no coinciden, la decisión depende de los pesos: conviene revisar los juicios.</p>

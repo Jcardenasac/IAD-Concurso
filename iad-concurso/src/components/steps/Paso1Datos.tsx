@@ -1,6 +1,8 @@
 "use client";
 
+import { motion } from "motion/react";
 import { useRef, useState, type ChangeEvent } from "react";
+import { revelar } from "@/components/escena/movimiento";
 import { HelpPanel } from "@/components/layout/HelpPanel";
 import estilos from "@/components/layout/layout.module.css";
 import { Aviso } from "@/components/ui/Aviso";
@@ -101,7 +103,7 @@ export function Paso1Datos() {
 
   return (
     <>
-      <main className={estilos.tarjeta}>
+      <motion.main className={estilos.tarjeta} variants={revelar}>
         <h1>Paso 1 · Datos</h1>
         <div className={ui.barra}>
           <button type="button" className={`${ui.boton} ${ui.principal}`} onClick={() => archivo.current?.click()}>
@@ -271,10 +273,10 @@ export function Paso1Datos() {
             </ul>
           </Aviso>
         )}
-      </main>
+      </motion.main>
 
       <div className={estilos.lateral}>
-        <section className={estilos.tarjeta} aria-labelledby="titulo-escala">
+        <motion.section className={estilos.tarjeta} aria-labelledby="titulo-escala" variants={revelar}>
           <h2 id="titulo-escala">Escala cualitativa</h2>
           <p className={ui.secundario}>Cada etiqueta se convierte en un valor entre 0 (peor) y 1 (mejor).</p>
           {escala.map((g, k) => {
@@ -319,7 +321,7 @@ export function Paso1Datos() {
           >
             + Etiqueta
           </button>
-        </section>
+        </motion.section>
 
         <HelpPanel>
           <p>

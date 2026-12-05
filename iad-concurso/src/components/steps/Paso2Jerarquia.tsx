@@ -1,5 +1,7 @@
 "use client";
 
+import { motion } from "motion/react";
+import { revelar } from "@/components/escena/movimiento";
 import { HelpPanel } from "@/components/layout/HelpPanel";
 import estilos from "@/components/layout/layout.module.css";
 import { Aviso } from "@/components/ui/Aviso";
@@ -136,7 +138,7 @@ export function Paso2Jerarquia() {
 
   return (
     <>
-      <main className={estilos.tarjeta}>
+      <motion.main className={estilos.tarjeta} variants={revelar}>
         <h1>Paso 2 · Jerarquía</h1>
         <ul className={arbol.raiz}>
           {vistaNodo(jerarquia)}
@@ -161,10 +163,10 @@ export function Paso2Jerarquia() {
             </ul>
           </Aviso>
         )}
-      </main>
+      </motion.main>
 
       <div className={estilos.lateral}>
-        <section className={estilos.tarjeta} aria-labelledby="titulo-globales">
+        <motion.section className={estilos.tarjeta} aria-labelledby="titulo-globales" variants={revelar}>
           <h2 id="titulo-globales">
             Pesos globales{" "}
             <Info termino="peso global">Producto de los pesos locales desde la meta hasta la hoja. Todos suman 1.</Info>
@@ -183,7 +185,7 @@ export function Paso2Jerarquia() {
           ) : (
             <p className={ui.secundario}>Aparecen cuando la jerarquía no tiene errores.</p>
           )}
-        </section>
+        </motion.section>
         <HelpPanel>
           <p>
             La meta se divide en criterios y subcriterios. Cada <strong>hoja</strong> apunta a una columna de la matriz.

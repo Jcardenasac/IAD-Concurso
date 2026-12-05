@@ -5,16 +5,29 @@ import type { EChartsOption, EChartsType } from "echarts";
 import { descargar } from "@/components/ui/descargar";
 import ui from "@/components/ui/ui.module.css";
 
-export const PALETA = ["#8AB0FF", "#F2B35C", "#5BD69A", "#F08BB8", "#B9A3FF", "#5ED3DC"];
+export const PALETA = ["#8AA6FF", "#FFC062", "#5BD6A0", "#FF8C24", "#5ED3DC", "#D4DBFF"];
 
 const TEMA = {
   color: PALETA,
   backgroundColor: "transparent",
-  textStyle: { color: "#E6EBF5" },
-  legend: { textStyle: { color: "#A3AEC2" } },
-  tooltip: { backgroundColor: "#121A2C", borderColor: "#26324A", textStyle: { color: "#E6EBF5" } },
-  categoryAxis: { axisLine: { lineStyle: { color: "#26324A" } }, axisLabel: { color: "#A3AEC2" }, splitLine: { show: false } },
-  valueAxis: { axisLine: { lineStyle: { color: "#26324A" } }, axisLabel: { color: "#A3AEC2" }, splitLine: { lineStyle: { color: "#26324A" } } },
+  textStyle: { color: "#F1F3FF" },
+  legend: { textStyle: { color: "#B8C0DC" } },
+  tooltip: {
+    backgroundColor: "rgba(13, 9, 51, 0.96)",
+    borderColor: "rgba(255, 255, 255, 0.22)",
+    textStyle: { color: "#F1F3FF" },
+    extraCssText: "border-radius: 14px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);",
+  },
+  categoryAxis: {
+    axisLine: { lineStyle: { color: "rgba(255, 255, 255, 0.2)" } },
+    axisLabel: { color: "#B8C0DC" },
+    splitLine: { show: false },
+  },
+  valueAxis: {
+    axisLine: { lineStyle: { color: "rgba(255, 255, 255, 0.2)" } },
+    axisLabel: { color: "#B8C0DC" },
+    splitLine: { lineStyle: { color: "rgba(255, 255, 255, 0.08)" } },
+  },
 };
 
 export function EChart({ opcion, alto = 360, titulo, archivo }: { opcion: EChartsOption; alto?: number; titulo: string; archivo?: string }) {
@@ -47,7 +60,7 @@ export function EChart({ opcion, alto = 360, titulo, archivo }: { opcion: EChart
   }, []);
 
   const png = () => {
-    const url = grafico.current?.getDataURL({ type: "png", pixelRatio: 2, backgroundColor: "#0B1120" });
+    const url = grafico.current?.getDataURL({ type: "png", pixelRatio: 2, backgroundColor: "#0D0933" });
     if (url) descargar(`${archivo}.png`, url);
   };
 

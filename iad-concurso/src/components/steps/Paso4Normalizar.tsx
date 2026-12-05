@@ -1,7 +1,9 @@
 "use client";
 
+import { motion } from "motion/react";
 import { useMemo, useState } from "react";
 import { EChart, PALETA } from "@/components/charts/EChart";
+import { revelar } from "@/components/escena/movimiento";
 import { HelpPanel } from "@/components/layout/HelpPanel";
 import estilos from "@/components/layout/layout.module.css";
 import { Aviso } from "@/components/ui/Aviso";
@@ -43,7 +45,7 @@ export function Paso4Normalizar() {
 
   return (
     <>
-      <main className={estilos.tarjeta}>
+      <motion.main className={estilos.tarjeta} variants={revelar}>
         <h1>Paso 4 · Normalizar</h1>
         {calculo.X === null && (
           <Aviso tipo="ok">Las alternativas se evalúan por comparaciones pareadas: P sale de los juicios de cada hoja.</Aviso>
@@ -122,7 +124,7 @@ export function Paso4Normalizar() {
             </ul>
           </Aviso>
         )}
-      </main>
+      </motion.main>
 
       <HelpPanel>
         <p>

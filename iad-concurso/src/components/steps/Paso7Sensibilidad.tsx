@@ -1,7 +1,9 @@
 "use client";
 
+import { motion } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { EChart, PALETA } from "@/components/charts/EChart";
+import { revelar } from "@/components/escena/movimiento";
 import { HelpPanel } from "@/components/layout/HelpPanel";
 import estilos from "@/components/layout/layout.module.css";
 import { Aviso } from "@/components/ui/Aviso";
@@ -222,7 +224,7 @@ export function Paso7Sensibilidad() {
 
   return (
     <>
-      <main className={estilos.tarjeta}>
+      <motion.main className={estilos.tarjeta} variants={revelar}>
         <h1>Paso 7 · Sensibilidad</h1>
         {!padre || !hijo ? (
           <Aviso tipo="alerta">Ningún nodo tiene 2 hijos o más: no hay pesos que mover.</Aviso>
@@ -305,7 +307,7 @@ export function Paso7Sensibilidad() {
           </>
         )}
         <Montecarlo />
-      </main>
+      </motion.main>
 
       <HelpPanel>
         <p>Al mover el peso local de un criterio, sus hermanos se reajustan en proporción para que sigan sumando 1:</p>

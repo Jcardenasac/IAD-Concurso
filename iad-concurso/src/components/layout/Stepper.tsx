@@ -1,7 +1,9 @@
 "use client";
 
+import { motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { aparecer, grupo } from "@/components/escena/movimiento";
 import { pasoDisponible } from "@/model/calculos";
 import { useResultado } from "@/model/store";
 import estilos from "./layout.module.css";
@@ -13,7 +15,7 @@ export function Stepper() {
 
   return (
     <nav aria-label="Pasos del método AHP">
-      <ol className={estilos.pasos}>
+      <motion.ol className={estilos.pasos} variants={grupo}>
         {PASOS.map((paso) => {
           const contenido = (
             <>
@@ -22,7 +24,7 @@ export function Stepper() {
             </>
           );
           return (
-            <li key={paso.numero}>
+            <motion.li key={paso.numero} variants={aparecer}>
               {pasoDisponible(resultado, paso.numero) ? (
                 <Link href={paso.ruta} className={estilos.paso} aria-current={ruta === paso.ruta ? "step" : undefined}>
                   {contenido}
@@ -32,10 +34,10 @@ export function Stepper() {
                   {contenido}
                 </span>
               )}
-            </li>
+            </motion.li>
           );
         })}
-      </ol>
+      </motion.ol>
     </nav>
   );
 }

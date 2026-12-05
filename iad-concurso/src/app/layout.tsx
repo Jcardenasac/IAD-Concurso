@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
-import { Atkinson_Hyperlegible, Crimson_Pro } from "next/font/google";
+import { Atkinson_Hyperlegible, Saira } from "next/font/google";
 import "katex/dist/katex.min.css";
 import "@/styles/tokens.css";
+import { Escenario } from "@/components/escena/Escenario";
 import { Providers } from "./providers";
 
-const crimsonPro = Crimson_Pro({
-  weight: ["500", "600"],
-  style: ["normal", "italic"],
+const saira = Saira({
   subsets: ["latin"],
+  axes: ["wdth"],
   variable: "--font-heading",
 });
 
@@ -18,16 +18,18 @@ const atkinson = Atkinson_Hyperlegible({
 });
 
 export const metadata: Metadata = {
-  title: { default: "[Nombre] · AHP y programación de compromiso", template: "%s · [Nombre]" },
+  title: { default: "ParetoX · AHP y programación de compromiso", template: "%s · [Nombre]" },
   description:
     "Herramienta para resolver problemas multiobjetivo discretos con AHP y programación de compromiso, paso a paso.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" className={`${crimsonPro.variable} ${atkinson.variable}`}>
+    <html lang="es" className={`${saira.variable} ${atkinson.variable}`}>
       <body>
-        <Providers>{children}</Providers>
+        <Escenario>
+          <Providers>{children}</Providers>
+        </Escenario>
       </body>
     </html>
   );

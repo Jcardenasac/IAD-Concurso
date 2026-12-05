@@ -187,10 +187,11 @@ El código de esta herramienta se publica con licencia MIT (ver [`LICENSE`](LICE
 | [KaTeX](https://katex.org) | 0.19.1 | Khan Academy y colaboradores | MIT |
 | [PapaParse](https://www.papaparse.com) | 5.7.1 | Matthew Holt | MIT |
 | [ExcelJS](https://github.com/exceljs/exceljs) | 4.4.0 | Guyon Roche y colaboradores | MIT |
+| [Motion](https://motion.dev) (antes Framer Motion) | 14.14.0 | Matt Perry y colaboradores | MIT |
 | [TypeScript](https://www.typescriptlang.org) | 5.9.3 | Microsoft | Apache-2.0 |
 | [Vitest](https://vitest.dev) | 5.1.2 | VoidZero y colaboradores | MIT |
 | [ESLint](https://eslint.org) | 9 | OpenJS Foundation | MIT |
-| [Crimson Pro](https://fonts.google.com/specimen/Crimson+Pro) | — | Jacques Le Bailly | SIL OFL 1.1 |
+| [Saira](https://fonts.google.com/specimen/Saira) | — | Héctor Gatti y Omnibus-Type | SIL OFL 1.1 |
 | [Atkinson Hyperlegible](https://fonts.google.com/specimen/Atkinson+Hyperlegible) | — | Braille Institute of America | SIL OFL 1.1 |
 
 El sitio se publica en [Vercel](https://vercel.com) con el plan gratuito.

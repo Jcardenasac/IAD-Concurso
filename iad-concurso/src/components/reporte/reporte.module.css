@@ -1,18 +1,49 @@
 .hoja {
+  position: relative;
   max-width: 1000px;
-  margin: 0 auto;
-  padding: 32px 24px;
+  margin: 28px auto 48px;
+  padding: clamp(24px, 4vw, 44px);
+  border: 1px solid var(--vidrio-borde);
+  border-radius: var(--radio-grande);
+  background: var(--vidrio-fondo);
+  -webkit-backdrop-filter: var(--vidrio-desenfoque);
+  backdrop-filter: var(--vidrio-desenfoque);
+  box-shadow: var(--vidrio-sombra);
+}
+
+.hoja::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 10%;
+  width: 46%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.9) 45%, transparent);
+  box-shadow: 0 0 12px 1px rgb(255 255 255 / 0.25);
+  pointer-events: none;
 }
 
 .acciones {
   display: flex;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 10px;
   margin-bottom: 24px;
+}
+
+.hoja h2 {
+  margin-top: 32px;
 }
 
 .hoja table {
   margin-bottom: 24px;
   font-size: 0.875rem;
+}
+
+@media (max-width: 800px) {
+  .hoja {
+    margin: 12px 14px 32px;
+    border-radius: 22px;
+  }
 }
 
 @media print {
@@ -24,9 +55,26 @@
     background: #fff;
   }
 
+  .hoja {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+
+  .hoja::before {
+    display: none;
+  }
+
   .hoja,
   .hoja * {
     color: #000 !important;
+    text-shadow: none !important;
   }
 
   .hoja h2 {
@@ -35,5 +83,10 @@
 
   .hoja table {
     break-inside: avoid;
+  }
+
+  .hoja th,
+  .hoja td {
+    border-bottom-color: #ccc !important;
   }
 }

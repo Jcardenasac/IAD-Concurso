@@ -1,7 +1,9 @@
 "use client";
 
+import { motion } from "motion/react";
 import { useMemo } from "react";
 import { EChart, PALETA } from "@/components/charts/EChart";
+import { revelar } from "@/components/escena/movimiento";
 import { HelpPanel } from "@/components/layout/HelpPanel";
 import estilos from "@/components/layout/layout.module.css";
 import { Formula } from "@/components/ui/Formula";
@@ -44,7 +46,7 @@ export function Paso5Resultados() {
 
   return (
     <>
-      <main className={estilos.tarjeta}>
+      <motion.main className={estilos.tarjeta} variants={revelar}>
         <h1>Paso 5 · Resultados AHP</h1>
         <div className={ui.cifras}>
           <div className={ui.cifra}>
@@ -109,7 +111,7 @@ export function Paso5Resultados() {
             </tbody>
           </table>
         </div>
-      </main>
+      </motion.main>
 
       <HelpPanel>
         <p>La calificación de cada alternativa suma los aportes de todos los criterios:</p>

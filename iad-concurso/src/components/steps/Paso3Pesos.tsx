@@ -1,6 +1,8 @@
 "use client";
 
+import { motion } from "motion/react";
 import { useRef, useState, type ChangeEvent } from "react";
+import { revelar } from "@/components/escena/movimiento";
 import { HelpPanel } from "@/components/layout/HelpPanel";
 import estilos from "@/components/layout/layout.module.css";
 import { Aviso } from "@/components/ui/Aviso";
@@ -327,7 +329,7 @@ export function Paso3Pesos() {
 
   return (
     <>
-      <main className={estilos.tarjeta}>
+      <motion.main className={estilos.tarjeta} variants={revelar}>
         <h1>Paso 3 · Pesos</h1>
         <div className={ui.barra}>
           <label>
@@ -389,7 +391,7 @@ export function Paso3Pesos() {
           <Aviso tipo="ok">Ningún nodo tiene 2 hijos o más: todos los pesos locales valen 1.</Aviso>
         )}
         {actual && <Grupal modelo={modelo} />}
-      </main>
+      </motion.main>
 
       <HelpPanel>
         <p>

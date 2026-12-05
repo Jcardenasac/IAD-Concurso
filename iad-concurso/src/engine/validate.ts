@@ -10,7 +10,8 @@ export interface Aviso {
 
 export function mensajeAmbiguo(texto: string): string {
   const limpio = texto.trim();
-  return `"${limpio}" es ambiguo. Escribe ${limpio.replace(".", "")} si es un número entero o ${limpio.replace(".", ",")} si tiene decimales.`;
+  const decimal = String(Number(limpio)).replace(".", ",");
+  return `"${limpio}" es ambiguo. Escribe ${limpio.replace(".", "")} o ${decimal}, según el valor que quieras.`;
 }
 
 function repetidos(nombres: string[]): Set<string> {

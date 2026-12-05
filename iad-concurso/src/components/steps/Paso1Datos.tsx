@@ -1,13 +1,15 @@
 "use client";
 
 import { motion } from "motion/react";
-import { useRef, useState, type ChangeEvent } from "react";
+import { useMemo, useRef, useState, type ChangeEvent } from "react";
 import { revelar } from "@/components/escena/movimiento";
 import { HelpPanel } from "@/components/layout/HelpPanel";
 import estilos from "@/components/layout/layout.module.css";
 import { Aviso } from "@/components/ui/Aviso";
+import { CampoDiferido } from "@/components/ui/CampoDiferido";
 import { Formula } from "@/components/ui/Formula";
 import ui from "@/components/ui/ui.module.css";
+import { leerNumero } from "@/engine/normalize";
 import { EJEMPLOS } from "@/model/ejemplos";
 import { aCSV, leerCSV, leerExcel, modeloATabla, tablaAModelo } from "@/model/io-tabla";
 import { descargar } from "@/components/ui/descargar";
@@ -15,15 +17,21 @@ import { agregarHijo, filtrar, idsDelArbol, nuevoId } from "@/model/arbol";
 import type { Criterio, Modelo } from "@/model/schema";
 import { useModelo, useResultado } from "@/model/store";
 
-function mostrar(valor: number | string | undefined): string {
-  return typeof valor === "number" ? String(valor).replace(".", ",") : (valor ?? "");
+function mostrar(valor: unknown): string {
+  if (typeof valor === "number") return String(valor).replace(".", ",");
+  return typeof valor === "string" ? valor : "";
 }
 
 export function Paso1Datos() {
   const modelo = useModelo((estado) => estado.modelo);
   const { cambiar, setModelo } = useModelo.getState();
   const { erroresDatos } = useResultado();
-  const errores = (campo: string) => erroresDatos.filter((a) => a.campo === campo).map((a) => a.mensaje);
+  const porCampo = useMemo(() => {
+    const mapa = new Map<string, string[]>();
+    erroresDatos.forEach((a) => mapa.set(a.campo, [...(mapa.get(a.campo) ?? []), a.mensaje]));
+    return mapa;
+  }, [erroresDatos]);
+  const errores = (campo: string) => porCampo.get(campo) ?? [];
   const { alternativas, criterios, matriz, escalaCualitativa: escala } = modelo;
   const archivo = useRef<HTMLInputElement>(null);
   const [importacion, setImportacion] = useState<{ tipo: "ok" | "error"; texto: string } | null>(null);
@@ -75,16 +83,16 @@ export function Paso1Datos() {
 
   const editarCriterio = (id: string, parcial: Partial<Criterio>) =>
     cambiar({
-      criterios: criterios.map((c) =>
+      criterios: useModelo.getState().modelo.criterios.map((c) =>
         c.id !== id ? c : { ...c, ...parcial, ...(parcial.tipo === "cualitativo" ? { sentido: "max" as const } : {}) },
       ),
     });
 
-  const editarCelda = (alt: string, crit: string, valor: string) => {
-    const texto = valor.trim().replace(",", ".");
-    const numero = texto === "" ? NaN : Number(texto);
-    const guardado = Number.isFinite(numero) ? numero : valor;
-    cambiar({ matriz: { ...matriz, [alt]: { ...matriz[alt], [crit]: guardado } } });
+  const editarCelda = (alt: string, crit: string, valor: string, numerico: boolean) => {
+    const actual = useModelo.getState().modelo.matriz;
+    const numero = numerico ? leerNumero(valor) : NaN;
+    const guardado = Number.isFinite(numero) ? numero : numerico ? valor.trim() : valor;
+    cambiar({ matriz: { ...actual, [alt]: { ...actual[alt], [crit]: guardado } } });
   };
 
   const editarEscala = (k: number, parcial: Partial<Modelo["escalaCualitativa"][number]>) => {
@@ -143,19 +151,19 @@ export function Paso1Datos() {
                   return (
                     <th key={c.id} scope="col">
                       <div style={{ display: "grid", gap: 4, minWidth: 150 }}>
-                        <input
+                        <CampoDiferido
                           className={`${ui.control} ${ui.compacto}`}
                           aria-label="Nombre del criterio"
                           aria-invalid={mensajes.length > 0}
-                          value={c.nombre}
-                          onChange={(e) => editarCriterio(c.id, { nombre: e.target.value })}
+                          valor={c.nombre}
+                          onConfirmar={(texto) => editarCriterio(c.id, { nombre: texto })}
                         />
-                        <input
+                        <CampoDiferido
                           className={`${ui.control} ${ui.compacto}`}
                           aria-label={`Unidad de ${c.nombre}`}
                           placeholder="Unidad"
-                          value={c.unidad}
-                          onChange={(e) => editarCriterio(c.id, { unidad: e.target.value })}
+                          valor={c.unidad}
+                          onConfirmar={(texto) => editarCriterio(c.id, { unidad: texto })}
                         />
                         <select
                           className={`${ui.control} ${ui.compacto}`}
@@ -197,13 +205,15 @@ export function Paso1Datos() {
                   <tr key={a.id}>
                     <th scope="row">
                       <div style={{ display: "flex", gap: 4 }}>
-                        <input
+                        <CampoDiferido
                           className={`${ui.control} ${ui.compacto}`}
                           aria-label="Nombre de la alternativa"
                           aria-invalid={mensajesFila.length > 0}
                           style={{ width: 120 }}
-                          value={a.nombre}
-                          onChange={(e) => cambiar({ alternativas: alternativas.map((x) => (x.id === a.id ? { ...x, nombre: e.target.value } : x)) })}
+                          valor={a.nombre}
+                          onConfirmar={(texto) =>
+                            cambiar({ alternativas: useModelo.getState().modelo.alternativas.map((x) => (x.id === a.id ? { ...x, nombre: texto } : x)) })
+                          }
                         />
                         <button
                           type="button"
@@ -232,7 +242,7 @@ export function Paso1Datos() {
                               aria-label={etiqueta}
                               aria-invalid={mensajes.length > 0}
                               value={escala.some((g) => g.etiqueta === valor) ? String(valor) : ""}
-                              onChange={(e) => editarCelda(a.id, c.id, e.target.value)}
+                              onChange={(e) => editarCelda(a.id, c.id, e.target.value, false)}
                             >
                               <option value="">—</option>
                               {escala.map((g) => (
@@ -242,14 +252,14 @@ export function Paso1Datos() {
                               ))}
                             </select>
                           ) : (
-                            <input
+                            <CampoDiferido
                               className={`${ui.control} ${ui.compacto}`}
                               aria-label={etiqueta}
                               aria-invalid={mensajes.length > 0}
                               inputMode="decimal"
                               style={{ width: 110, textAlign: "right" }}
-                              value={mostrar(valor)}
-                              onChange={(e) => editarCelda(a.id, c.id, e.target.value)}
+                              valor={mostrar(valor)}
+                              onConfirmar={(texto) => editarCelda(a.id, c.id, texto, true)}
                             />
                           )}
                           {mensajes.length > 0 && <span className={ui.mensaje}>{mensajes[0].split(": ").pop()}</span>}

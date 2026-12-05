@@ -1,5 +1,6 @@
+import { ranking } from "@/engine/ahp";
 import { montecarlo, type ResultadoMontecarlo } from "@/engine/montecarlo";
-import { ganador, puntosDeCambio, type PuntoDeCambio } from "@/engine/sensitivity";
+import { puntosDeCambio, type PuntoDeCambio } from "@/engine/sensitivity";
 import { calcular, nodosConHermanos, sensibilidad, type Calculo } from "./calculos";
 import { EJEMPLOS } from "./ejemplos";
 import type { Modelo } from "./schema";
@@ -124,13 +125,19 @@ export function validarClase13(): Comprobacion[] {
   ];
 }
 
+export const primeros = (puestos: number[]) => puestos.flatMap((p, j) => (p === 1 ? [j] : []));
+
 export function ganadores(c: Calculo, mc: ResultadoMontecarlo) {
   const comp = c.compromiso;
   return {
-    ahp: c.orden[0],
-    L1: comp ? ganador(comp.L1.map((x) => -x)) : null,
-    L2: comp ? ganador(comp.L2.map((x) => -x)) : null,
-    Linf: comp ? ganador(comp.Linf.map((x) => -x)) : null,
-    montecarlo: ganador(mc.porcentajePrimero),
+    ahp: primeros(c.puestos),
+    L1: comp ? primeros(comp.puestos.L1) : [],
+    L2: comp ? primeros(comp.puestos.L2) : [],
+    Linf: comp ? primeros(comp.puestos.Linf) : [],
+    montecarlo: primeros(ranking(mc.porcentajePrimero, true)),
   };
+}
+
+export function enumerar(nombres: string[]): string {
+  return nombres.length <= 1 ? (nombres[0] ?? "") : `${nombres.slice(0, -1).join(", ")} y ${nombres[nombres.length - 1]}`;
 }

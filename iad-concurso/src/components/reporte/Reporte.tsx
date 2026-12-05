@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useMemo } from "react";
 import { formato } from "@/components/ui/formato";
 import ui from "@/components/ui/ui.module.css";
-import { estabilidad, ganadores, montecarloDelModelo, tablas } from "@/model/informe";
+import { enumerar, estabilidad, ganadores, montecarloDelModelo, tablas } from "@/model/informe";
 import { useModelo, useResultado } from "@/model/store";
 import estilos from "./reporte.module.css";
 
@@ -41,7 +41,8 @@ export function Reporte() {
       </div>
       <h1>{modelo.nombre}</h1>
       <p>
-        Alternativa recomendada: <strong>{modelo.alternativas[datos.g.ahp].nombre}</strong> · método de pesos {modelo.config.metodoPesos} ·
+        {datos.g.ahp.length > 1 ? "Empate en AHP entre" : "Alternativa recomendada:"}{" "}
+        <strong>{enumerar(datos.g.ahp.map((j) => modelo.alternativas[j].nombre))}</strong> · método de pesos {modelo.config.metodoPesos} ·
         normalización de compromiso {modelo.config.normalizacionCompromiso} · p = {modelo.config.p} · generado el{" "}
         {new Date().toLocaleDateString("es-CO")}
       </p>

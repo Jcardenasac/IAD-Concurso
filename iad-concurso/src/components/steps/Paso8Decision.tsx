@@ -12,7 +12,7 @@ import { descargar } from "@/components/ui/descargar";
 import { formato } from "@/components/ui/formato";
 import ui from "@/components/ui/ui.module.css";
 import type { ResultadoMontecarlo } from "@/engine/montecarlo";
-import { estabilidad, ganadores, tablas, validarClase13, type Estabilidad } from "@/model/informe";
+import { enumerar, estabilidad, ganadores, tablas, validarClase13, type Estabilidad } from "@/model/informe";
 import { guardarModelo } from "@/model/io-json";
 import { aCSV, aExcel } from "@/model/io-tabla";
 import { useModelo, useResultado } from "@/model/store";
@@ -84,8 +84,10 @@ export function Paso8Decision() {
   const nombres = modelo.alternativas.map((a) => a.nombre);
   const comp = calculo.compromiso;
   const base = modelo.nombre.trim() || "modelo";
-  const elegida = g.ahp;
-  const distintos = [...new Set([g.ahp, g.L1, g.L2, g.Linf, g.montecarlo].filter((x): x is number => x !== null))];
+  const elegidas = g.ahp;
+  const empate = elegidas.length > 1;
+  const otras = [...new Set([...g.L1, ...g.L2, ...g.Linf, ...g.montecarlo])].filter((j) => !elegidas.includes(j));
+  const lista = (indices: number[]) => enumerar(indices.map((j) => nombres[j]));
   const fragil = est
     .filter((e: Estabilidad) => e.cambios.length > 0)
     .sort((a: Estabilidad, b: Estabilidad) => Math.min(a.actual - a.desde, a.hasta - a.actual) - Math.min(b.actual - b.desde, b.hasta - b.actual))[0];
@@ -104,22 +106,24 @@ export function Paso8Decision() {
       <motion.main className={estilos.tarjeta} variants={revelar}>
         <h1>Paso 8 · Decisión</h1>
         <div className={ui.cifra}>
-          <span>Alternativa recomendada</span>
-          <strong style={{ fontSize: "2.5rem" }}>{nombres[elegida]}</strong>
+          <span>{empate ? "Empate en el primer puesto de AHP" : "Alternativa recomendada"}</span>
+          <strong style={{ fontSize: "2.5rem" }}>{lista(elegidas)}</strong>
           <ul>
-            <li>
-              Puesto {calculo.puestos[elegida]} en AHP, con C = {formato(calculo.C[elegida], 4)}.
-            </li>
-            {comp && (
-              <li>
-                Puesto {comp.puestos.L1[elegida]} en L₁, {comp.puestos.L2[elegida]} en L₂ y {comp.puestos.Linf[elegida]} en L∞.
-                {comp.conjunto.includes(elegida) ? " Está en el conjunto compromiso." : " No está en el conjunto compromiso."}
+            {elegidas.map((j) => (
+              <li key={j}>
+                {empate && <strong>{nombres[j]}: </strong>}
+                Puesto {calculo.puestos[j]} en AHP, con C = {formato(calculo.C[j], 4)}.
+                {comp && (
+                  <>
+                    {" "}
+                    Puesto {comp.puestos.L1[j]} en L₁, {comp.puestos.L2[j]} en L₂ y {comp.puestos.Linf[j]} en L∞;
+                    {comp.conjunto.includes(j) ? " está en el conjunto compromiso." : " no está en el conjunto compromiso."}
+                  </>
+                )}{" "}
+                Queda primera en el {formato(mc.porcentajePrimero[j], 1)} % de {modelo.config.montecarlo.corridas} corridas de Montecarlo
+                (semilla {modelo.config.montecarlo.semilla}).
               </li>
-            )}
-            <li>
-              Queda primera en el {formato(mc.porcentajePrimero[elegida], 1)} % de {modelo.config.montecarlo.corridas} corridas de
-              Montecarlo (semilla {modelo.config.montecarlo.semilla}).
-            </li>
+            ))}
             {fragil ? (
               <li>
                 El ganador se mantiene mientras el peso de {fragil.hijo} (en {fragil.padre}) esté entre {formato(fragil.desde)} y{" "}
@@ -130,13 +134,19 @@ export function Paso8Decision() {
             )}
           </ul>
         </div>
-        {distintos.length > 1 ? (
+        {empate && (
           <Aviso tipo="alerta">
-            Los métodos no coinciden: también quedan primeras {distintos.filter((j) => j !== elegida).map((j) => nombres[j]).join(", ")}.
-            Revisa la sensibilidad antes de decidir.
+            Hay un empate en AHP entre {lista(elegidas)}: con estos datos y pesos el método no las distingue. Revisa los juicios o usa los
+            otros métodos para desempatar.
+          </Aviso>
+        )}
+        {otras.length > 0 ? (
+          <Aviso tipo="alerta">
+            Los métodos no coinciden: también quedan primeras {lista(otras)} en L₁, L₂, L∞ o Montecarlo. Revisa la sensibilidad antes de
+            decidir.
           </Aviso>
         ) : (
-          <Aviso tipo="ok">AHP, L₁, L₂, L∞ y Montecarlo coinciden en {nombres[elegida]}.</Aviso>
+          !empate && <Aviso tipo="ok">AHP, L₁, L₂, L∞ y Montecarlo coinciden en {lista(elegidas)}.</Aviso>
         )}
 
         <h2>Exportar</h2>

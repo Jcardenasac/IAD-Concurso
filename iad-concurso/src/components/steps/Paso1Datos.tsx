@@ -80,8 +80,12 @@ export function Paso1Datos() {
       ),
     });
 
-  const editarCelda = (alt: string, crit: string, valor: string) =>
-    cambiar({ matriz: { ...matriz, [alt]: { ...matriz[alt], [crit]: valor } } });
+  const editarCelda = (alt: string, crit: string, valor: string) => {
+    const texto = valor.trim().replace(",", ".");
+    const numero = texto === "" ? NaN : Number(texto);
+    const guardado = Number.isFinite(numero) ? numero : valor;
+    cambiar({ matriz: { ...matriz, [alt]: { ...matriz[alt], [crit]: guardado } } });
+  };
 
   const editarEscala = (k: number, parcial: Partial<Modelo["escalaCualitativa"][number]>) => {
     const anterior = escala[k].etiqueta;

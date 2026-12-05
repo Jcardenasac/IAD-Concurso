@@ -2,40 +2,93 @@
 
 import { motion } from "motion/react";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+
 import { revelar } from "@/components/escena/movimiento";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { HelpPanel } from "@/components/layout/HelpPanel";
 import estilos from "@/components/layout/layout.module.css";
 import { Aviso } from "@/components/ui/Aviso";
 import { descargar } from "@/components/ui/descargar";
 import { formato } from "@/components/ui/formato";
 import ui from "@/components/ui/ui.module.css";
-import { estabilidad, ganadores, montecarloDelModelo, tablas, validarClase13 } from "@/model/informe";
+import type { ResultadoMontecarlo } from "@/engine/montecarlo";
+import { estabilidad, ganadores, tablas, validarClase13, type Estabilidad } from "@/model/informe";
 import { guardarModelo } from "@/model/io-json";
 import { aCSV, aExcel } from "@/model/io-tabla";
 import { useModelo, useResultado } from "@/model/store";
+import type { Calculo } from "@/model/calculos";
+
+function useMcWorker(calculo: Calculo | null, corridas: number, semilla: number) {
+  const [resultado, setResultado] = useState<ResultadoMontecarlo | null>(null);
+  const [avance, setAvance] = useState(0);
+  const workerRef = useRef<Worker | null>(null);
+
+  useEffect(() => {
+    if (!calculo) return;
+    workerRef.current?.terminate();
+    const worker = new Worker(new URL("../../engine/montecarlo.worker.ts", import.meta.url));
+    workerRef.current = worker;
+    let cancelado = false;
+    worker.onmessage = (e: MessageEvent) => {
+      if (cancelado) return;
+      if (e.data.avance !== undefined) setAvance(e.data.avance);
+      if (e.data.resultado) {
+        setResultado(e.data.resultado);
+        setAvance(1);
+        worker.terminate();
+        workerRef.current = null;
+      }
+    };
+    const c = Math.min(Math.max(Math.round(corridas) || 100, 100), 100000);
+    const s = Math.round(semilla) || 0;
+    worker.postMessage({ P: calculo.P, corridas: c, semilla: s });
+    return () => {
+      cancelado = true;
+      worker.terminate();
+      workerRef.current = null;
+      setResultado(null);
+      setAvance(0);
+    };
+  }, [calculo, corridas, semilla]);
+
+  return { resultado, avance };
+}
 
 export function Paso8Decision() {
   const modelo = useModelo((estado) => estado.modelo);
   const { calculo } = useResultado();
   const [error, setError] = useState("");
+  const { resultado: mc, avance } = useMcWorker(calculo, modelo.config.montecarlo.corridas, modelo.config.montecarlo.semilla);
 
   const datos = useMemo(() => {
-    if (!calculo) return null;
-    const mc = montecarloDelModelo(modelo, calculo);
+    if (!calculo || !mc) return null;
     const est = estabilidad(modelo, calculo);
-    return { mc, est, g: ganadores(calculo, mc), hojas: tablas(modelo, calculo, mc, est) };
-  }, [modelo, calculo]);
+    return { est, g: ganadores(calculo, mc), hojas: tablas(modelo, calculo, mc, est) };
+  }, [modelo, calculo, mc]);
   const validacion = useMemo(() => validarClase13(), []);
 
-  if (!calculo || !datos) return null;
-  const { mc, est, g, hojas } = datos;
+  if (!calculo) return null;
+  if (!mc || !datos) {
+    return (
+      <main className={estilos.tarjeta}>
+        <h1>Paso 8 · Decisión</h1>
+        <p>Ejecutando Montecarlo… {Math.round(avance * 100)} %</p>
+        <div style={{ height: 6, background: "var(--border)", borderRadius: 3, overflow: "hidden" }}>
+          <div style={{ width: `${avance * 100}%`, height: "100%", background: "var(--accent)", transition: "width 200ms" }} />
+        </div>
+      </main>
+    );
+  }
+
+  const { est, g, hojas } = datos;
   const nombres = modelo.alternativas.map((a) => a.nombre);
   const comp = calculo.compromiso;
   const base = modelo.nombre.trim() || "modelo";
   const elegida = g.ahp;
   const distintos = [...new Set([g.ahp, g.L1, g.L2, g.Linf, g.montecarlo].filter((x): x is number => x !== null))];
-  const fragil = est.filter((e) => e.cambios.length > 0).sort((a, b) => Math.min(a.actual - a.desde, a.hasta - a.actual) - Math.min(b.actual - b.desde, b.hasta - b.actual))[0];
+  const fragil = est
+    .filter((e: Estabilidad) => e.cambios.length > 0)
+    .sort((a: Estabilidad, b: Estabilidad) => Math.min(a.actual - a.desde, a.hasta - a.actual) - Math.min(b.actual - b.desde, b.hasta - b.actual))[0];
 
   const excel = async () => {
     try {

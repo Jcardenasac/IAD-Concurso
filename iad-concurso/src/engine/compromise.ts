@@ -13,15 +13,19 @@ export interface Compromiso {
   conjunto: number[];
 }
 
-function escalar(col: number[], normalizacion: Normalizacion): number[] {
-  if (normalizacion === "lineal") return col;
-  const total = normalizacion === "vectorial" ? Math.sqrt(col.reduce((s, x) => s + x * x, 0)) : col.reduce((s, x) => s + x, 0);
-  return Math.abs(total) < 1e-12 ? col.map(() => 0) : col.map((x) => x / total);
-}
-
 export function brechas(X: number[][], sentidos: Sentido[], normalizacion: Normalizacion): number[][] {
   const cols = sentidos.map((sentido, i) => {
-    const v = escalar(columna(X, i), normalizacion);
+    const raw = columna(X, i);
+    let v: number[];
+    if (normalizacion === "vectorial") {
+      const norma = Math.sqrt(raw.reduce((s, x) => s + x * x, 0));
+      v = Math.abs(norma) < 1e-12 ? raw.map(() => 0) : raw.map((x) => x / norma);
+    } else if (normalizacion === "suma") {
+      const total = raw.reduce((s, x) => s + x, 0);
+      v = Math.abs(total) < 1e-12 ? raw.map(() => 0) : raw.map((x) => x / total);
+    } else {
+      v = raw;
+    }
     const ideal = sentido === "max" ? Math.max(...v) : Math.min(...v);
     const anti = sentido === "max" ? Math.min(...v) : Math.max(...v);
     if (Math.abs(ideal - anti) < 1e-12) return v.map(() => 0);

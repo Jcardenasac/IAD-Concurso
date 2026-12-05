@@ -9,12 +9,18 @@ import { descargar } from "@/components/ui/descargar";
 import ui from "@/components/ui/ui.module.css";
 import { EJEMPLOS } from "@/model/ejemplos";
 import { abrirModelo, guardarModelo } from "@/model/io-json";
-import { useModelo } from "@/model/store";
+import { CLAVE_RESPALDO, useModelo } from "@/model/store";
 import estilos from "./layout.module.css";
+
+function descargarRespaldo() {
+  const copia = localStorage.getItem(CLAVE_RESPALDO);
+  if (copia) descargar("modelo-danado.json", new Blob([copia], { type: "application/json" }));
+}
 
 export function Header() {
   const modelo = useModelo((estado) => estado.modelo);
-  const { renombrar, setModelo } = useModelo.getState();
+  const respaldo = useModelo((estado) => estado.respaldo);
+  const { renombrar, setModelo, cerrarRespaldo } = useModelo.getState();
   const archivo = useRef<HTMLInputElement>(null);
   const [error, setError] = useState("");
 
@@ -73,6 +79,21 @@ export function Header() {
       {error && (
         <div className={estilos.errorEncabezado}>
           <Aviso tipo="error">{error}</Aviso>
+        </div>
+      )}
+      {respaldo && (
+        <div className={estilos.errorEncabezado}>
+          <Aviso tipo="alerta">
+            <p>El modelo guardado en este navegador estaba dañado y no se pudo abrir, así que se cargó el ejemplo de la Clase 13.</p>
+            <div className={ui.barra}>
+              <button type="button" className={`${ui.boton} ${ui.compacto}`} onClick={descargarRespaldo}>
+                Descargar la copia dañada
+              </button>
+              <button type="button" className={`${ui.boton} ${ui.compacto}`} onClick={cerrarRespaldo}>
+                Cerrar
+              </button>
+            </div>
+          </Aviso>
         </div>
       )}
     </header>

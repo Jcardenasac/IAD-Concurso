@@ -1,4 +1,4 @@
-# [Nombre] · Herramienta AHP y programación de compromiso
+# ParetoX · Herramienta AHP y programación de compromiso
 
 Herramienta web para decidir entre alternativas con varios criterios: arma la matriz de decisión, construye la jerarquía, hace las comparaciones pareadas de Saaty, calcula el ranking AHP, lo contrasta con programación de compromiso (L1, L2, L∞ y Lp) y revisa qué tan estable es la decisión con análisis de sensibilidad y Montecarlo.
 

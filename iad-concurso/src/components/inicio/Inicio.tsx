@@ -103,14 +103,17 @@ export function Inicio() {
 
       <dialog
         ref={dialogo}
-        className={estilos.dialogo}
+        className={ui.modal}
         aria-labelledby="titulo-dialogo"
         onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
       >
         {elegida && (
-          <div className={estilos.contenido}>
-            <div className={estilos.cabezaDialogo}>
-              <h2 id="titulo-dialogo">{elegida.titulo}</h2>
+          <div className={ui.modalContenido}>
+            <div className={ui.modalCabeza}>
+              <div>
+                <p className={ui.modalEtiqueta}>Guía del tema</p>
+                <h2 id="titulo-dialogo">{elegida.titulo}</h2>
+              </div>
               <button type="button" autoFocus className={`${ui.boton} ${ui.icono}`} aria-label="Cerrar" onClick={() => dialogo.current?.close()}>
                 ✕
               </button>
@@ -120,7 +123,7 @@ export function Inicio() {
             <h3>¿Cuándo usarlo?</h3>
             <p>{elegida.cuando}</p>
             <h3>Cómo usarlo</h3>
-            <ol className={estilos.pasos}>
+            <ol className={ui.modalLista}>
               {elegida.pasos.map((p) => (
                 <li key={p.paso}>
                   <strong>
@@ -130,10 +133,10 @@ export function Inicio() {
                 </li>
               ))}
             </ol>
-            <p className={`${ui.secundario} ${estilos.nota}`}>
+            <p className={ui.modalNota}>
               Mientras trabajas, arriba de cada pantalla verás esta guía con lo que toca hacer.
             </p>
-            <div className={estilos.acciones}>
+            <div className={ui.modalAcciones}>
               <button type="button" className={`${ui.boton} ${ui.principal}`} onClick={() => empezar(elegida, "ejemplo")}>
                 Empezar con el ejemplo: {ejemplo?.titulo}
               </button>

@@ -75,25 +75,45 @@ export function GuiaPaso() {
     <>
       <dialog
         ref={dialogo}
-        className={estilos.dialogo}
+        className={ui.modal}
         aria-labelledby="titulo-guia-paso"
         onClick={(e) => e.target === e.currentTarget && cerrar()}
       >
-        <p className={ui.secundario}>
-          Paso {paso.numero} de {PASOS.length}
-        </p>
-        <h2 id="titulo-guia-paso">{paso.titulo}</h2>
-        <p>{paso.descripcion}</p>
-        <h3>Qué hacer</h3>
-        <ol>
-          {INSTRUCCIONES[paso.numero - 1].map((texto) => (
-            <li key={texto}>{texto}</li>
-          ))}
-        </ol>
-        <p className={ui.secundario}>Puedes volver a abrir esta guía con el botón «Guía del paso».</p>
-        <button type="button" className={`${ui.boton} ${ui.principal}`} onClick={cerrar} autoFocus>
-          Entendido
-        </button>
+        <div className={ui.modalContenido}>
+          <div className={ui.modalCabeza}>
+            <div>
+              <p className={ui.modalEtiqueta}>
+                Paso {paso.numero} de {PASOS.length}
+              </p>
+              <h2 id="titulo-guia-paso">{paso.titulo}</h2>
+            </div>
+            <button type="button" className={`${ui.boton} ${ui.icono}`} aria-label="Cerrar" onClick={cerrar}>
+              ✕
+            </button>
+          </div>
+          <div className={ui.modalProgreso} aria-hidden="true">
+            {PASOS.map((p) => (
+              <span
+                key={p.numero}
+                className={p.numero === paso.numero ? ui.actual : p.numero < paso.numero ? ui.hecho : undefined}
+              />
+            ))}
+          </div>
+          <h3>De qué se trata</h3>
+          <p>{paso.descripcion}</p>
+          <h3>Qué hacer</h3>
+          <ol className={ui.modalLista}>
+            {INSTRUCCIONES[paso.numero - 1].map((texto) => (
+              <li key={texto}>{texto}</li>
+            ))}
+          </ol>
+          <p className={ui.modalNota}>Puedes volver a abrir esta guía con el botón «Guía del paso».</p>
+          <div className={ui.modalAcciones}>
+            <button type="button" className={`${ui.boton} ${ui.principal}`} onClick={cerrar} autoFocus>
+              Entendido
+            </button>
+          </div>
+        </div>
       </dialog>
       <button
         type="button"

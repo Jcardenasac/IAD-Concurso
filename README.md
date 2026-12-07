@@ -206,8 +206,6 @@ El sitio se publica en [Vercel](https://vercel.com) con el plan gratuito.
 
 ## Declaración de uso de IA
 
-> Borrador: el equipo debe revisarlo y ajustarlo antes de la entrega.
-
 Esta herramienta se desarrolló con ayuda de Claude Code (Anthropic), un asistente de programación con IA. El equipo definió los requisitos, el diseño de las pantallas y los casos de validación (documento `PLAN.md` y bocetos en PDF). La IA ayudó a:
 
 - escribir el código de la interfaz y del motor de cálculo;

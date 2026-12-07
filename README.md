@@ -227,4 +227,9 @@ Los autores autorizan al curso Introducción al Análisis de Decisiones de la Un
 
 ## Integrantes
 
-- *(pendiente)*
+Equipo ParetoX:
+
+- Juan Camilo García Martínez
+- Daniel Alberto Zapata Castaño
+- Juan Diego Acevedo
+- Daniel Fernando Verdecia Goyeneche

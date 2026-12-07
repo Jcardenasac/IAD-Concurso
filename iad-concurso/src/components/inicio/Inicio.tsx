@@ -44,25 +44,18 @@ export function Inicio() {
   return (
     <Coreografia className={estilos.pagina}>
       <motion.header className={estilos.cabeza} variants={revelar}>
-        <motion.p  variants={aparecer}>
-          <motion.div variants={aparecer}>
-            <Link href="/" style={{ display: 'inline-flex', alignItems: 'center' }}>
+        <motion.div variants={aparecer}>
+          <Link href="/" style={{ display: "inline-flex", alignItems: "center" }}>
             <Image
-            src="/paretox-grande.jpg"
-            alt="ParetoX"
-            width={280}
-            height={100}
-            priority
-            style={{
-              height: '100px',
-              width: 'auto',
-              objectFit: 'contain',
-              borderRadius: '16px',
-            }}
-          />
-            </Link>
-          </motion.div>
-        </motion.p>
+              src="/paretox.png"
+              alt="ParetoX"
+              width={1100}
+              height={308}
+              priority
+              style={{ height: "100px", width: "auto", objectFit: "contain" }}
+            />
+          </Link>
+        </motion.div>
         <motion.div variants={aparecer}>
           <Link href="/paso/1" className={estilos.saltar}>
             Ir directo a la herramienta →

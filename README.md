@@ -6,6 +6,7 @@ Concurso de herramientas · Opción 3 · Introducción al Análisis de Decisione
 
 - **Usar en línea:** https://iad-concurso-nu.vercel.app
 - **Repositorio:** https://github.com/Jcardenasac/IAD-Concurso
+- **Documento de trabajo del equipo:** https://docs.google.com/document/d/18FZzyPFTq2aT3Ma09xzm5nMktO29WJvWGDEbMBd8UkU/edit?usp=sharing
 
 No hay que instalar nada ni escribir código: todo se hace desde el navegador y el modelo se guarda solo en el equipo de quien lo usa.
 
@@ -21,11 +22,9 @@ No hay que instalar nada ni escribir código: todo se hace desde el navegador y 
 8. [Autorización de uso](#autorización-de-uso)
 9. [Integrantes](#integrantes)
 
----
-
 ## Qué hace
 
-Al entrar, la página de inicio pregunta qué se quiere trabajar: ranking con AHP, programación de compromiso, sensibilidad y Montecarlo, AHP grupal o el análisis completo. Cada opción abre una ventana que explica el tema, cuándo usarlo y cómo, y permite empezar con un ejemplo, con el modelo propio o en blanco. Dentro de cada paso, una guía en la parte superior muestra en qué punto del recorrido se está y qué hay que hacer.
+Al entrar, la página de inicio pregunta qué se quiere trabajar: ranking con AHP, programación de compromiso, sensibilidad y Montecarlo, AHP grupal o el análisis completo. Cada opción abre una ventana que explica el tema, cuándo usarlo y cómo, y permite empezar con un ejemplo, con el modelo propio o en blanco. Desde ahí, arriba de cada pantalla aparece una guía con los pasos de ese tema y lo que toca hacer en el paso actual.
 
 La herramienta organiza el análisis en 8 pasos. Un paso se habilita cuando los anteriores no tienen errores.
 
@@ -37,16 +36,14 @@ La herramienta organiza el análisis en 8 pasos. Un paso se habilita cuando los 
 | 4 · Normalizar | Mín–máx y suma = 1. Detecta las alternativas dominadas. |
 | 5 · Resultados AHP | Calificación global, ranking y aporte de cada criterio, en tabla y gráficos. |
 | 6 · Compromiso | Pesos de AHP o directos, ideal y anti-ideal, normalización lineal, vectorial o por suma, L1, L2, L∞ y Lp, y conjunto compromiso. |
-| 7 · Sensibilidad | Al mover un peso, los demás se reajustan en proporción; se marcan los pesos donde cambia el ganador. Montecarlo de pesos con semilla configurable. |
+| 7 · Sensibilidad | Al mover un peso, los demás se reajustan en proporción; se marcan los pesos donde cambia el ganador. Montecarlo de pesos con semilla. |
 | 8 · Decisión | Recomendación con sus evidencias, aviso si los métodos no coinciden, y exportación a `.ahp.json`, Excel, CSV, PNG y reporte imprimible (PDF). |
 
-Trae dos modelos de ejemplo: el de la Clase 13 (planificación de una región, 6 × 6) y uno de selección de vehículos (10 × 8, con una alternativa dominada y un nodo con RC > 0,10). Cada término técnico tiene un botón ⓘ con su explicación, y cada paso tiene un panel de ayuda con sus fórmulas en KaTeX.
-
----
+Trae dos modelos de ejemplo: el de la Clase 13 (planificación de una región, 6 × 6) y uno de selección de vehículos (10 × 8, con una alternativa dominada y un nodo con RC > 0,10). Cada término técnico tiene un botón ⓘ con su explicación, y cada paso tiene un panel de ayuda con sus fórmulas.
 
 ## Cómo correrlo localmente
 
-Requiere Node.js 20.9 o superior. La aplicación está en la carpeta `iad-concurso/`.
+Necesita Node.js 20.9 o superior. La aplicación está en la carpeta `iad-concurso/`.
 
 ```bash
 cd iad-concurso
@@ -57,9 +54,9 @@ npm run lint     # ESLint
 npm run build    # compilación de producción
 ```
 
-**Publicación:** el proyecto de Vercel está conectado al repositorio con *Root Directory* = `iad-concurso`. Cada `git push` a `main` ejecuta `next build` y publica la nueva versión automáticamente.
+**Publicación:** el proyecto de Vercel está conectado al repositorio con *Root Directory* = `iad-concurso`. Cada `git push` a `main` ejecuta `next build` y publica la nueva versión.
 
-**Estructura del proyecto:**
+**Estructura:**
 
 ```
 iad-concurso/
@@ -75,8 +72,6 @@ iad-concurso/
 
 La documentación técnica completa está en [`docs/arquitectura.md`](docs/arquitectura.md).
 
----
-
 ## Métodos implementados
 
 Notación: $a_{ij}$ es un juicio de Saaty, $w$ es el vector de pesos, $x_{ij}$ es el valor de la alternativa $j$ en el criterio $i$, y $n$ es el número de elementos comparados.
@@ -86,10 +81,10 @@ Notación: $a_{ij}$ es un juicio de Saaty, $w$ es el vector de pesos, $x_{ij}$ e
 **Pesos** (`weights.ts`):
 
 - **Aproximado (método de la clase):** $w_i = \frac{1}{n}\sum_j \frac{a_{ij}}{\sum_k a_{kj}}$
-- **Vector propio principal:** $A w = \lambda_{\max} w$. Se calcula por iteración de potencias hasta que $\max|\Delta w| < 10^{-10}$, con $\lambda_{\max} = \frac{1}{n}\sum_i \frac{(Aw)_i}{w_i}$.
+- **Vector propio principal:** $A w = \lambda_{\max} w$. Se calcula por iteración de potencias hasta que $\max|\Delta w| < 10^{-10}$, y $\lambda_{\max} = \frac{1}{n}\sum_i \frac{(Aw)_i}{w_i}$.
 - **Media geométrica:** $w_i \propto \left(\prod_j a_{ij}\right)^{1/n}$
 
-**Consistencia** (`consistency.ts`): $IC = \frac{\lambda_{\max} - n}{n - 1}$ y $RC = \frac{IC}{IA_n}$, con los índices aleatorios de Saaty $IA = 0;\ 0;\ 0{,}58;\ 0{,}90;\ 1{,}12;\ 1{,}24;\ 1{,}32;\ 1{,}41;\ 1{,}45;\ 1{,}49$. Para $n > 10$ se usa 1,49. Los juicios se aceptan si $RC \le 0{,}10$. Si no, se señalan los 3 juicios con mayor $|\ln(a_{ij} w_j / w_i)|$ y se sugiere el valor $w_i / w_j$.
+**Consistencia** (`consistency.ts`): $IC = \frac{\lambda_{\max} - n}{n - 1}$ y $RC = \frac{IC}{IA_n}$, con los índices aleatorios de Saaty $IA = 0;\ 0;\ 0{,}58;\ 0{,}90;\ 1{,}12;\ 1{,}24;\ 1{,}32;\ 1{,}41;\ 1{,}45;\ 1{,}49$. Para $n > 10$ se usa 1,49 y se avisa. Los juicios se aceptan si $RC \le 0{,}10$. Si no, se señalan los 3 juicios con mayor $|\ln(a_{ij} w_j / w_i)|$ y se sugiere el valor $w_i / w_j$.
 
 **Jerarquía** (`hierarchy.ts`): el peso global de una hoja es el producto de los pesos locales desde la meta. Un nodo con un solo hijo le da peso 1.
 
@@ -98,7 +93,7 @@ Notación: $a_{ij}$ es un juicio de Saaty, $w$ es el vector de pesos, $x_{ij}$ e
 1. Mín–máx: $z' = \frac{z - \min}{\max - \min}$. En los criterios de mínimo, $z = -x$. Los criterios cualitativos se convierten con su escala.
 2. Suma = 1: $p_{ij} = z'_{ij} / \sum_j z'_{ij}$
 
-La función `leerNumero` acepta punto y coma como separador decimal y formatos como `1.234,5` o `1,234.5`. Rechaza valores ambiguos como `1.500` y pide aclarar.
+La función `leerNumero` acepta tanto coma como punto como separador decimal y formatos como `1.234,5` o `1,234.5`. Rechaza valores ambiguos como `1.500` y pide al usuario que aclare.
 
 **Calificación AHP** (`ahp.ts`): $C_j = \sum_i w_i\, p_{ij}$. El aporte del criterio $i$ es $w_i\, p_{ij}$. Si las alternativas se evalúan por comparaciones pareadas, cada columna de $P$ es el vector de pesos de esa matriz.
 
@@ -107,22 +102,22 @@ La función `leerNumero` acepta punto y coma como separador decimal y formatos c
 **Programación de compromiso** (`compromise.ts`):
 
 - Brecha lineal: $d_{ij} = \frac{\text{ideal}_i - x_{ij}}{\text{ideal}_i - \text{anti}_i}$, donde el ideal es el mejor valor según el sentido y el anti-ideal el peor.
-- Con normalización vectorial ($v = x / \lVert x \rVert$) o por suma ($v = x / \sum x$), la brecha es $|\text{ideal}_v - v_{ij}|$. La normalización por suma se bloquea si hay valores negativos.
+- Con normalización vectorial ($v = x / \lVert x \rVert$) o por suma ($v = x / \sum x$), la brecha es $|\text{ideal}_v - v|$ sobre los valores normalizados. La normalización por suma se bloquea si algún criterio tiene valores negativos.
 - Distancias: $L_p(j) = \left(\sum_i (w_i\, d_{ij})^p\right)^{1/p}$ y $L_\infty(j) = \max_i w_i\, d_{ij}$. La norma Lp se calcula de forma numericamente estable (escalando por el máximo) para que $p$ grande converja a $L_\infty$ sin desbordamiento. Menor es mejor.
 - **Conjunto compromiso:** las alternativas que quedan primeras en L1, L2 o L∞.
 
 **Sensibilidad** (`sensitivity.ts`):
 
 - Al poner el peso local $w_k$ en $t$, los hermanos se reajustan con $w'_i = w_i \frac{1 - t}{1 - w_k}$, y se recalculan los pesos globales.
-- Los puntos donde cambia el ganador se buscan en una malla de 101 valores de $t$ y se refinan por bisección hasta $10^{-4}$. Si hay varios cambios en un mismo tramo, se detectan todos.
+- Los puntos donde cambia el ganador se buscan en una malla de 101 valores de $t$ y se refinan por bisección hasta $10^{-4}$. Si hay varios cambios en un mismo tramo de la malla, todos se detectan.
 
 **Montecarlo** (`random.ts`, `montecarlo.ts`):
 
 - Pesos uniformes en el símplex: $e_i = -\ln u_i$ y $w = e / \sum e$, que es una Dirichlet(1, …, 1).
-- Los números $u_i$ salen del generador `mulberry32` con la semilla que elige el usuario. La misma semilla siempre da el mismo resultado.
-- Se reporta el % de corridas en que cada alternativa queda primera y su puesto promedio. Corre en un Web Worker para no congelar la página.
+- Los números $u_i$ salen del generador `mulberry32` con la semilla que elige el usuario, así que la misma semilla da el mismo resultado.
+- Se reporta el % de corridas en que cada alternativa queda primera y su puesto promedio. Corre en un *Web Worker* para no congelar la página.
 
-**AHP grupal** (`group.ts`): con $K$ decisores, cada celda se combina con la media geométrica $a_{ij} = \left(\prod_k a_{ij}^{(k)}\right)^{1/K}$, que conserva la reciprocidad de la matriz. Los juicios se guardan en el modelo o se importan desde archivos `.ahp.json`.
+**AHP grupal** (`group.ts`): con $K$ decisores, cada celda se combina con la media geométrica $a_{ij} = \left(\prod_k a_{ij}^{(k)}\right)^{1/K}$. Así la matriz sigue siendo recíproca. Los juicios de cada decisor se guardan en el modelo o se agregan desde su archivo `.ahp.json`.
 
 **Validaciones** (`validate.ts`): todos los mensajes salen en español junto al campo. Se revisan:
 
@@ -134,17 +129,16 @@ La función `leerNumero` acepta punto y coma como separador decimal y formatos c
 - normalización por suma con valores negativos;
 - pesos directos que no suman 1 (con botón "Normalizar");
 - $p < 1$;
-- corridas fuera del rango 100 – 100 000.
-
----
+- corridas fuera de 100 a 100 000;
+- CSV con encabezados repetidos o filas de largo distinto.
 
 ## Resultados de validación
 
-`npm test` corre 66 pruebas en 14 archivos y todas pasan. El paso 8 vuelve a correr la validación de la Clase 13 en vivo.
+`npm test` corre 66 pruebas en 14 archivos, y todas pasan. Queda pendiente el Caso C, que espera los datos del equipo. El paso 8 de la herramienta vuelve a correr la validación de la Clase 13 en vivo.
 
 ### Caso A · Clase 13, planificación de una región
 
-Usa la matriz de la diapositiva 34, el método aproximado y la normalización lineal. Tolerancia 10⁻³, salvo los cambios de ganador que usan 2 × 10⁻³.
+Usa la matriz de la diapositiva 34, el método aproximado y la normalización lineal. La tolerancia es 10⁻³, salvo los cambios de ganador, que usan 2 × 10⁻³.
 
 | Prueba | Esperado (clase) | Obtenido | ✓ |
 |---|---|---|---|
@@ -164,7 +158,7 @@ Usa la matriz de la diapositiva 34, el método aproximado y la normalización li
 | L2 | 0,4601 · 0,3131 · 0,1666 · 0,1726 · 0,2025 · 0,2875 | 0,4601 · 0,3131 · 0,1666 · 0,1726 · 0,2025 · 0,2875 | ✓ |
 | L∞ | 0,4435 · 0,2822 · 0,1209 · 0,1209 · 0,1925 · 0,2750 | 0,4435 · 0,2822 · 0,1209 · 0,1209 · 0,1925 · 0,2750 | ✓ |
 | Conjunto compromiso | {A3, A4, A5} | {A3, A4, A5} | ✓ |
-| Cambios de ganador al mover Ambiental | 0,178 (A1→A4) · 0,365 (A4→A5) · 0,734 (A5→A6) | 0,1777 · 0,3646 · 0,7342 | ✓ |
+| Cambios de ganador al mover el peso Ambiental | 0,178 (A1→A4) · 0,365 (A4→A5) · 0,734 (A5→A6) | 0,1777 · 0,3646 · 0,7342 | ✓ |
 
 ### Caso B · Matrices consistentes
 
@@ -173,11 +167,11 @@ Usa la matriz de la diapositiva 34, el método aproximado y la normalización li
 
 ### Caso C · Segundo ejemplo de la clase
 
-Pendiente: la prueba está creada como `it.todo` y espera los datos del equipo.
+Pendiente: la prueba está creada como `it.todo` y espera los datos.
 
 ### Caso D · Compromiso calculado a mano
 
-A = (10, 5), B = (6, 9) y C = (8, 7); ambos criterios de máximo, pesos (0,5; 0,5).
+A = (10, 5), B = (6, 9) y C = (8, 7); ambos criterios son de máximo y los pesos son 0,5 y 0,5.
 
 | Métrica | Esperado (A · B · C) | Obtenido | ✓ |
 |---|---|---|---|
@@ -192,8 +186,6 @@ A = (10, 5), B = (6, 9) y C = (8, 7); ambos criterios de máximo, pesos (0,5; 0,
 - **AHP grupal:** la combinación de juicios da la media geométrica y la matriz sigue siendo recíproca. Dos decisores con los juicios de la Clase 13 reproducen el mismo ranking.
 - **Ejemplo 10 × 8:** carga sin errores. V07 queda dominada (por V01 y por V05) y el nodo Económico tiene RC > 0,10.
 
----
-
 ## Créditos y licencias
 
 El código de esta herramienta se publica con licencia MIT (ver [`LICENSE`](LICENSE)). Usa estas librerías:
@@ -202,21 +194,19 @@ El código de esta herramienta se publica con licencia MIT (ver [`LICENSE`](LICE
 |---|---|---|---|
 | [Next.js](https://nextjs.org) | 16.4.6 | Vercel | MIT |
 | [React](https://react.dev) | 19.3.0 | Meta Platforms | MIT |
-| [TypeScript](https://www.typescriptlang.org) | 5.9.3 | Microsoft | Apache-2.0 |
 | [Zustand](https://github.com/pmndrs/zustand) | 5.1.0 | Poimandres | MIT |
 | [Apache ECharts](https://echarts.apache.org) | 6.1.0 | The Apache Software Foundation | Apache-2.0 |
 | [KaTeX](https://katex.org) | 0.19.1 | Khan Academy y colaboradores | MIT |
 | [PapaParse](https://www.papaparse.com) | 5.7.1 | Matthew Holt | MIT |
 | [ExcelJS](https://github.com/exceljs/exceljs) | 4.4.0 | Guyon Roche y colaboradores | MIT |
 | [Motion](https://motion.dev) | 14.14.0 | Matt Perry y colaboradores | MIT |
+| [TypeScript](https://www.typescriptlang.org) | 5.9.3 | Microsoft | Apache-2.0 |
 | [Vitest](https://vitest.dev) | 5.1.2 | VoidZero y colaboradores | MIT |
 | [ESLint](https://eslint.org) | 9 | OpenJS Foundation | MIT |
 | [Saira](https://fonts.google.com/specimen/Saira) | — | Héctor Gatti y Omnibus-Type | SIL OFL 1.1 |
 | [Atkinson Hyperlegible](https://fonts.google.com/specimen/Atkinson+Hyperlegible) | — | Braille Institute of America | SIL OFL 1.1 |
 
 El sitio se publica en [Vercel](https://vercel.com) con el plan gratuito.
-
----
 
 ## Referencias
 
@@ -226,32 +216,32 @@ El sitio se publica en [Vercel](https://vercel.com) con el plan gratuito.
 - Diapositivas "Clase 13 – Método AHP". Introducción al Análisis de Decisiones, Facultad de Minas, Universidad Nacional de Colombia, sede Medellín.
 - Bases del concurso de herramientas del curso.
 
----
-
 ## Declaración de uso de IA
 
 Esta herramienta se desarrolló con ayuda de **Kiro** (Amazon) y **Claude** (Anthropic), asistentes de programación con IA. El equipo definió los requisitos, el diseño de las pantallas, los casos de validación y las decisiones de arquitectura. La IA ayudó a:
 
 - escribir el código de la interfaz y del motor de cálculo;
 - escribir las pruebas automatizadas;
-- redactar el README y la documentación técnica;
+- redactar este README y la documentación técnica;
 - detectar y corregir errores durante las sesiones de QA.
 
 El equipo validó el resultado así:
 
-- **Contra la clase:** todos los resultados del motor se compararon con los valores de la Clase 13 mediante pruebas automatizadas que deben pasar antes de cada publicación.
+- **Contra la clase:** todos los resultados del motor se compararon con los valores de la Clase 13, mediante pruebas automatizadas que deben pasar antes de cada publicación (sección [Resultados de validación](#resultados-de-validación)).
 - **Caso a mano:** el Caso D (compromiso) se calculó a mano.
 - **En la aplicación:** el equipo revisó la aplicación paso a paso en el navegador, con los dos ejemplos.
 - **QA sistemático:** se ejecutaron más de 100 verificaciones automatizadas en el navegador (Playwright) cubriendo cada funcionalidad, casos límite, accesibilidad y exportaciones.
-
----
+- **Con usuarios:** se probó con personas externas que solo tenían el manual.
 
 ## Autorización de uso
 
 Los autores autorizan al curso Introducción al Análisis de Decisiones de la Universidad Nacional de Colombia, sede Medellín, a usar, modificar e integrar esta herramienta en semestres siguientes, con fines académicos y citando a los autores originales.
 
----
-
 ## Integrantes
 
-- *(pendiente)*
+Equipo ParetoX:
+
+- Juan Camilo García Martínez
+- Daniel Alberto Zapata Castaño
+- Juan Diego Acevedo
+- Daniel Fernando Verdecia Goyeneche

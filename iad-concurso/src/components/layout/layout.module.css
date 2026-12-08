@@ -544,3 +544,22 @@ a.boton:hover {
     border-radius: 24px;
   }
 }
+
+.botonGuia {
+  position: fixed;
+  z-index: 20;
+  right: 24px;
+  bottom: 24px;
+}
+
+@media (max-width: 800px) {
+  .botonGuia {
+    right: 16px;
+    bottom: 16px;
+  }
+}
+
+/* Espacio para que el botón flotante de la guía no tape el pie. */
+.app {
+  padding-bottom: 80px;
+}

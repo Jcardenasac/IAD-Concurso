@@ -44,25 +44,18 @@ export function Inicio() {
   return (
     <Coreografia className={estilos.pagina}>
       <motion.header className={estilos.cabeza} variants={revelar}>
-        <motion.p  variants={aparecer}>
-          <motion.div variants={aparecer}>
-            <Link href="/" style={{ display: 'inline-flex', alignItems: 'center' }}>
+        <motion.div variants={aparecer}>
+          <Link href="/" style={{ display: "inline-flex", alignItems: "center" }}>
             <Image
-            src="/paretox-grande.jpg"
-            alt="ParetoX"
-            width={280}
-            height={100}
-            priority
-            style={{
-              height: '100px',
-              width: 'auto',
-              objectFit: 'contain',
-              borderRadius: '16px',
-            }}
-          />
-            </Link>
-          </motion.div>
-        </motion.p>
+              src="/paretox.png"
+              alt="ParetoX"
+              width={1100}
+              height={308}
+              priority
+              style={{ height: "100px", width: "auto", objectFit: "contain" }}
+            />
+          </Link>
+        </motion.div>
         <motion.div variants={aparecer}>
           <Link href="/paso/1" className={estilos.saltar}>
             Ir directo a la herramienta →
@@ -110,14 +103,17 @@ export function Inicio() {
 
       <dialog
         ref={dialogo}
-        className={estilos.dialogo}
+        className={ui.modal}
         aria-labelledby="titulo-dialogo"
         onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
       >
         {elegida && (
-          <div className={estilos.contenido}>
-            <div className={estilos.cabezaDialogo}>
-              <h2 id="titulo-dialogo">{elegida.titulo}</h2>
+          <div className={ui.modalContenido}>
+            <div className={ui.modalCabeza}>
+              <div>
+                <p className={ui.modalEtiqueta}>Guía del tema</p>
+                <h2 id="titulo-dialogo">{elegida.titulo}</h2>
+              </div>
               <button type="button" autoFocus className={`${ui.boton} ${ui.icono}`} aria-label="Cerrar" onClick={() => dialogo.current?.close()}>
                 ✕
               </button>
@@ -127,7 +123,7 @@ export function Inicio() {
             <h3>¿Cuándo usarlo?</h3>
             <p>{elegida.cuando}</p>
             <h3>Cómo usarlo</h3>
-            <ol className={estilos.pasos}>
+            <ol className={ui.modalLista}>
               {elegida.pasos.map((p) => (
                 <li key={p.paso}>
                   <strong>
@@ -137,10 +133,10 @@ export function Inicio() {
                 </li>
               ))}
             </ol>
-            <p className={`${ui.secundario} ${estilos.nota}`}>
+            <p className={ui.modalNota}>
               Mientras trabajas, arriba de cada pantalla verás esta guía con lo que toca hacer.
             </p>
-            <div className={estilos.acciones}>
+            <div className={ui.modalAcciones}>
               <button type="button" className={`${ui.boton} ${ui.principal}`} onClick={() => empezar(elegida, "ejemplo")}>
                 Empezar con el ejemplo: {ejemplo?.titulo}
               </button>
